@@ -1,7 +1,7 @@
 /* Antarctica Wildlife Field Guide — Android & iOS Offline-First Service Worker */
 
 const CACHE_PREFIX = 'antarctica-wildlife-';
-const CACHE_NAME = 'antarctica-wildlife-v18';
+const CACHE_NAME = 'antarctica-wildlife-v19';
 
 const CORE_ASSETS = [
   './',
@@ -141,7 +141,6 @@ const QUIZ_IMAGE_ASSETS = [
   './images/quiz/kelp-goose-q1.jpg',
   './images/quiz/kelp-goose-q2.jpg',
   './images/quiz/kelp-gull-q1.jpg',
-  './images/quiz/kelp-gull-q2.jpg',
   './images/quiz/king-penguin-q1.jpg',
   './images/quiz/king-penguin-q2.jpg',
   './images/quiz/leopard-seal-q1.jpg',
@@ -197,7 +196,6 @@ const QUIZ_IMAGE_ASSETS = [
   './images/quiz/ushuaia-humpback-whale-q1.jpg',
   './images/quiz/ushuaia-humpback-whale-q2.jpg',
   './images/quiz/ushuaia-kelp-gull-q1.jpg',
-  './images/quiz/ushuaia-kelp-gull-q2.jpg',
   './images/quiz/ushuaia-king-penguin-q1.jpg',
   './images/quiz/ushuaia-king-penguin-q2.jpg',
   './images/quiz/ushuaia-magellanic-penguin-q1.jpg',

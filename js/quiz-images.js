@@ -69,8 +69,7 @@ window.QUIZ_IMAGES = {
     "./images/quiz/antarctic-tern-q2.jpg"
   ],
   "kelp-gull": [
-    "./images/quiz/kelp-gull-q1.jpg",
-    "./images/quiz/kelp-gull-q2.jpg"
+    "./images/quiz/kelp-gull-q1.jpg"
   ],
   "leopard-seal": [
     "./images/quiz/leopard-seal-q1.jpg",
@@ -157,8 +156,7 @@ window.QUIZ_IMAGES = {
     "./images/quiz/imperial-cormorant-q2.jpg"
   ],
   "ushuaia-kelp-gull": [
-    "./images/quiz/ushuaia-kelp-gull-q1.jpg",
-    "./images/quiz/ushuaia-kelp-gull-q2.jpg"
+    "./images/quiz/ushuaia-kelp-gull-q1.jpg"
   ],
   "fuegian-steamer-duck": [
     "./images/quiz/fuegian-steamer-duck-q1.jpg",
