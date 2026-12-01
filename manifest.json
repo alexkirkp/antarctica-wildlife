@@ -1,0 +1,39 @@
+{
+  "name": "Antarctica Wildlife Field Guide",
+  "short_name": "Antarctica ID",
+  "description": "Offline, glove-friendly wildlife identification field guide for Antarctica — Penguins, Seabirds, Seals, and Whales.",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#09192D",
+  "theme_color": "#09192D",
+  "categories": ["education", "travel", "navigation"],
+  "icons": [
+    {
+      "src": "./images/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./images/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
