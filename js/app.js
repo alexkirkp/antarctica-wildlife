@@ -260,9 +260,9 @@
   function applyTheme() {
     document.body.classList.toggle('sun-mode', state.sunMode);
     contrastBtn.setAttribute('aria-pressed', String(state.sunMode));
-    contrastLabel.textContent = state.sunMode ? 'Dark Mode' : 'Sun Mode';
+    contrastLabel.textContent = state.sunMode ? 'Sun Mode' : 'Dark Mode';
     if (contrastIcon) {
-      contrastIcon.innerHTML = state.sunMode ? MOON_ICON_SVG : SUN_ICON_SVG;
+      contrastIcon.innerHTML = state.sunMode ? SUN_ICON_SVG : MOON_ICON_SVG;
     }
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
