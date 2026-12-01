@@ -1,7 +1,7 @@
 /* Antarctica Wildlife Field Guide — Android & iOS Offline-First Service Worker */
 
 const CACHE_PREFIX = 'antarctica-wildlife-';
-const CACHE_NAME = 'antarctica-wildlife-v6';
+const CACHE_NAME = 'antarctica-wildlife-v10';
 
 const CORE_ASSETS = [
   './',
@@ -9,6 +9,7 @@ const CORE_ASSETS = [
   './manifest.json',
   './css/styles.css',
   './js/species-data.js',
+  './js/ushuaia-data.js',
   './js/app.js',
   './images/icon-192.png',
   './images/icon-512.png'
@@ -51,7 +52,20 @@ const IMAGE_ASSETS = [
   './images/fin-whale.jpg',
   './images/blue-whale.jpg',
   './images/southern-right-whale.jpg',
-  './images/hourglass-dolphin.jpg'
+  './images/hourglass-dolphin.jpg',
+  // Ushuaia Wildlife
+  './images/andean-condor.jpg',
+  './images/magellanic-woodpecker.jpg',
+  './images/southern-caracara.jpg',
+  './images/austral-parakeet.jpg',
+  './images/upland-goose.jpg',
+  './images/guanaco.jpg',
+  './images/fuegian-red-fox.jpg',
+  './images/north-american-beaver.jpg',
+  './images/southern-river-otter.jpg',
+  './images/south-american-fur-seal.jpg',
+  './images/peales-dolphin.jpg',
+  './images/commersons-dolphin.jpg'
 ];
 
 const ALL_ASSETS = [...CORE_ASSETS, ...IMAGE_ASSETS];

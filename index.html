@@ -28,7 +28,7 @@
         </button>
         <div id="brand-header" class="brand-header">
           <div class="brand-title-row">
-            <h1 class="brand-title">Antarctica ID</h1>
+            <h1 id="brand-title" class="brand-title">Antarctica ID</h1>
             <button id="offline-pill" class="offline-pill" type="button" title="Tap to verify or repair offline cache">
               <span class="status-dot" aria-hidden="true"></span>
               <span id="offline-pill-text">Checking…</span>
@@ -39,6 +39,10 @@
       </div>
 
       <div class="top-bar-actions">
+        <button id="region-btn" class="icon-btn region-btn" type="button" aria-label="Switch to Ushuaia Wildlife guide" aria-pressed="false">
+          <span id="region-icon" class="region-icon" aria-hidden="true">🏔️</span>
+          <span id="region-label">Ushuaia</span>
+        </button>
         <button id="contrast-btn" class="icon-btn mode-btn" type="button" aria-label="Toggle sun glare high-contrast mode" aria-pressed="false">
           <svg id="contrast-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
             <circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2.2"/>
@@ -96,26 +100,26 @@
     </main>
 
     <!-- Glove-Friendly Bottom Category Navigation -->
-    <nav class="bottom-nav" role="navigation" aria-label="Wildlife categories">
+    <nav id="bottom-nav" class="bottom-nav" role="navigation" aria-label="Wildlife categories">
       <button class="nav-tab active" type="button" data-category="penguins" aria-current="page">
         <span class="nav-icon" aria-hidden="true">🐧</span>
         <span class="nav-label">Penguins</span>
-        <span class="nav-count" data-count-for="penguins">0/6</span>
+        <span class="nav-count" data-count-for="penguins">0/7</span>
       </button>
       <button class="nav-tab" type="button" data-category="birds">
         <span class="nav-icon" aria-hidden="true">🕊️</span>
         <span class="nav-label">Birds</span>
-        <span class="nav-count" data-count-for="birds">0/6</span>
+        <span class="nav-count" data-count-for="birds">0/12</span>
       </button>
       <button class="nav-tab" type="button" data-category="seals">
         <span class="nav-icon" aria-hidden="true">🦭</span>
         <span class="nav-label">Seals</span>
-        <span class="nav-count" data-count-for="seals">0/6</span>
+        <span class="nav-count" data-count-for="seals">0/7</span>
       </button>
       <button class="nav-tab" type="button" data-category="whales">
         <span class="nav-icon" aria-hidden="true">🐋</span>
         <span class="nav-label">Whales</span>
-        <span class="nav-count" data-count-for="whales">0/6</span>
+        <span class="nav-count" data-count-for="whales">0/7</span>
       </button>
     </nav>
   </div>
@@ -124,6 +128,7 @@
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script src="./js/species-data.js"></script>
+  <script src="./js/ushuaia-data.js"></script>
   <script src="./js/app.js"></script>
 </body>
 </html>

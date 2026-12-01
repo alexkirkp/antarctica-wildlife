@@ -7,11 +7,40 @@
 
   const STORAGE_SPOTTED = 'antarctica_spotted_v1';
   const STORAGE_THEME = 'antarctica_sun_mode_v1';
+  const STORAGE_REGION = 'antarctica_region_v1';
   const STORAGE_IOS_BANNER_DISMISSED = 'antarctica_ios_banner_dismissed_v1';
   const STORAGE_ANDROID_BANNER_DISMISSED = 'antarctica_android_banner_dismissed_v1';
 
+  const REGIONS = {
+    antarctica: {
+      id: 'antarctica',
+      title: 'Antarctica ID',
+      docTitle: 'Antarctica Wildlife Field Guide',
+      defaultCategory: 'penguins',
+      freqContext: 'Ushuaia → Peninsula',
+      freqAriaContext: 'from Ushuaia to Antarctic Peninsula',
+      navIcons: { penguins: '🐧', birds: '🕊️', seals: '🦭', whales: '🐋' },
+      navLabels: { penguins: 'Penguins', birds: 'Birds', seals: 'Seals', whales: 'Whales' },
+      getCategories: () => window.ANTARCTICA_CATEGORIES,
+      getSpecies: () => window.ANTARCTICA_SPECIES
+    },
+    ushuaia: {
+      id: 'ushuaia',
+      title: 'Ushuaia ID',
+      docTitle: 'Ushuaia Wildlife Field Guide',
+      defaultCategory: 'ushuaia-birds',
+      freqContext: 'Ushuaia & Beagle Channel',
+      freqAriaContext: 'in Ushuaia and the Beagle Channel',
+      getCategories: () => window.USHUAIA_CATEGORIES,
+      getSpecies: () => window.USHUAIA_SPECIES
+    }
+  };
+
+  const initialRegion = localStorage.getItem(STORAGE_REGION) === 'ushuaia' ? 'ushuaia' : 'antarctica';
+
   const state = {
-    category: 'penguins',
+    region: initialRegion,
+    category: REGIONS[initialRegion].defaultCategory,
     filter: 'all',
     selectedSpeciesId: null,
     spotted: loadSpotted(),
@@ -21,6 +50,7 @@
   // DOM References
   const backBtn = document.getElementById('back-btn');
   const brandHeader = document.getElementById('brand-header');
+  const brandTitle = document.getElementById('brand-title');
   const spottedSummary = document.getElementById('spotted-summary');
   const offlinePill = document.getElementById('offline-pill');
   const offlinePillText = document.getElementById('offline-pill-text');
@@ -29,17 +59,29 @@
   const androidInstallBanner = document.getElementById('android-install-banner');
   const androidInstallBtn = document.getElementById('android-install-btn');
   const androidBannerDismiss = document.getElementById('android-banner-dismiss');
+  const regionBtn = document.getElementById('region-btn');
+  const regionIcon = document.getElementById('region-icon');
+  const regionLabel = document.getElementById('region-label');
   const contrastBtn = document.getElementById('contrast-btn');
+  const contrastIcon = document.getElementById('contrast-icon');
   const contrastLabel = document.getElementById('contrast-label');
 
   const listView = document.getElementById('list-view');
   const detailView = document.getElementById('detail-view');
   const filterChipsEl = document.getElementById('filter-chips');
   const speciesGridEl = document.getElementById('species-grid');
-  const navTabs = Array.from(document.querySelectorAll('.nav-tab'));
+  const bottomNavEl = document.getElementById('bottom-nav');
   const toastEl = document.getElementById('toast');
 
   let toastTimer = null;
+  let listScrollY = 0;
+  let pushedDetailState = false;
+
+  const SUN_ICON_SVG =
+    '<circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2.2"/>' +
+    '<path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>';
+  const MOON_ICON_SVG =
+    '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>';
 
   /* -------------------- Storage Helpers -------------------- */
   function loadSpotted() {
@@ -85,12 +127,64 @@
   }
 
   /* -------------------- Data Helpers -------------------- */
+  function getActiveRegion() {
+    return REGIONS[state.region] || REGIONS.antarctica;
+  }
+
+  function getActiveCategories() {
+    return getActiveRegion().getCategories();
+  }
+
+  function getActiveSpecies() {
+    return getActiveRegion().getSpecies();
+  }
+
+  function findRegionForSpecies(id) {
+    if (window.USHUAIA_SPECIES && window.USHUAIA_SPECIES.some((s) => s.id === id)) return 'ushuaia';
+    if (window.ANTARCTICA_SPECIES && window.ANTARCTICA_SPECIES.some((s) => s.id === id)) return 'antarctica';
+    return null;
+  }
+
+  function findRegionForCategory(cat) {
+    if (window.USHUAIA_CATEGORIES && window.USHUAIA_CATEGORIES[cat]) return 'ushuaia';
+    if (window.ANTARCTICA_CATEGORIES && window.ANTARCTICA_CATEGORIES[cat]) return 'antarctica';
+    return null;
+  }
+
+  const TRIP_FREQUENCY_META = {
+    'very-common': { label: 'Very Common', level: 4, hint: 'Almost guaranteed on trips' },
+    'common': { label: 'Common', level: 3, hint: 'Regularly seen on trips' },
+    'uncommon': { label: 'Uncommon', level: 2, hint: 'Occasionally seen on trips' },
+    'rare': { label: 'Rare', level: 1, hint: 'Rarely seen on trips' }
+  };
+
+  function renderFrequencyIndicator(freqKey, showContext = false) {
+    const meta = TRIP_FREQUENCY_META[freqKey];
+    if (!meta) return '';
+    const region = getActiveRegion();
+    const dots = Array.from({ length: 4 }, (_, i) =>
+      `<span class="freq-dot ${i < meta.level ? 'filled' : ''}"></span>`
+    ).join('');
+    const text = showContext ? `${meta.label} · ${region.freqContext}` : meta.label;
+    return `
+      <span class="trip-freq-indicator freq-${escapeHtml(freqKey)}" title="${escapeHtml(`${meta.label} (${region.freqContext})`)}" aria-label="Sighting likelihood ${escapeHtml(region.freqAriaContext)}: ${escapeHtml(meta.label)}">
+        <span class="freq-dots" aria-hidden="true">${dots}</span>
+        <span class="freq-label">${escapeHtml(text)}</span>
+      </span>
+    `;
+  }
+
   function findSpecies(id) {
-    return window.ANTARCTICA_SPECIES.find((s) => s.id === id) || null;
+    return (
+      getActiveSpecies().find((s) => s.id === id) ||
+      (window.ANTARCTICA_SPECIES && window.ANTARCTICA_SPECIES.find((s) => s.id === id)) ||
+      (window.USHUAIA_SPECIES && window.USHUAIA_SPECIES.find((s) => s.id === id)) ||
+      null
+    );
   }
 
   function getCategorySpecies(cat) {
-    return window.ANTARCTICA_SPECIES.filter((s) => s.category === cat);
+    return getActiveSpecies().filter((s) => s.category === cat);
   }
 
   function getFilteredSpecies() {
@@ -105,6 +199,9 @@
     document.body.classList.toggle('sun-mode', state.sunMode);
     contrastBtn.setAttribute('aria-pressed', String(state.sunMode));
     contrastLabel.textContent = state.sunMode ? 'Dark Mode' : 'Sun Mode';
+    if (contrastIcon) {
+      contrastIcon.innerHTML = state.sunMode ? MOON_ICON_SVG : SUN_ICON_SVG;
+    }
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
       metaTheme.setAttribute('content', state.sunMode ? '#FFFFFF' : '#09192D');
@@ -122,12 +219,53 @@
   }
 
   /* -------------------- Counts & Badges -------------------- */
+  function renderBottomNav() {
+    if (!bottomNavEl) return;
+    const region = getActiveRegion();
+    const categories = getActiveCategories();
+    bottomNavEl.innerHTML = Object.keys(categories)
+      .map((catKey) => {
+        const cat = categories[catKey];
+        const icon = cat.icon || (region.navIcons && region.navIcons[catKey]) || '🐾';
+        const label = (region.navLabels && region.navLabels[catKey]) || cat.label;
+        const isActive = state.category === catKey;
+        return `
+          <button class="nav-tab ${isActive ? 'active' : ''}" type="button" data-category="${catKey}"${isActive ? ' aria-current="page"' : ''}>
+            <span class="nav-icon" aria-hidden="true">${icon}</span>
+            <span class="nav-label">${escapeHtml(label)}</span>
+            <span class="nav-count" data-count-for="${catKey}">0/0</span>
+          </button>
+        `;
+      })
+      .join('');
+    updateCounts();
+  }
+
+  function applyRegionUI() {
+    const region = getActiveRegion();
+    const isUshuaia = state.region === 'ushuaia';
+    if (brandTitle) brandTitle.textContent = region.title;
+    document.title = region.docTitle;
+    if (regionBtn) {
+      regionBtn.classList.toggle('is-ushuaia', isUshuaia);
+      regionBtn.setAttribute('aria-pressed', String(isUshuaia));
+      regionBtn.setAttribute(
+        'aria-label',
+        isUshuaia ? 'Switch to Antarctica Wildlife guide' : 'Switch to Ushuaia Wildlife guide'
+      );
+    }
+    if (regionIcon) regionIcon.textContent = isUshuaia ? '🧊' : '🏔️';
+    if (regionLabel) regionLabel.textContent = isUshuaia ? 'Antarctica' : 'Ushuaia';
+    renderBottomNav();
+  }
+
   function updateCounts() {
-    const total = window.ANTARCTICA_SPECIES.length;
-    const totalSpotted = Object.keys(state.spotted).filter((id) => findSpecies(id)).length;
+    const speciesList = getActiveSpecies();
+    const total = speciesList.length;
+    const totalSpotted = speciesList.filter((s) => isSpotted(s.id)).length;
     spottedSummary.textContent = `${totalSpotted} of ${total} species spotted`;
 
-    Object.keys(window.ANTARCTICA_CATEGORIES).forEach((cat) => {
+    Object.keys(getActiveCategories()).forEach((cat) => {
       const catSpecies = getCategorySpecies(cat);
       const catSpotted = catSpecies.filter((s) => isSpotted(s.id)).length;
       const badge = document.querySelector(`[data-count-for="${cat}"]`);
@@ -139,70 +277,136 @@
 
   /* -------------------- Render Filters -------------------- */
   function renderFilters() {
-    const catConfig = window.ANTARCTICA_CATEGORIES[state.category];
+    const catConfig = getActiveCategories()[state.category];
+    if (!catConfig) return;
     filterChipsEl.innerHTML = catConfig.filters
       .map((f) => {
-        const active = f.id === state.filter ? 'active' : '';
-        return `<button type="button" class="filter-chip ${active}" data-filter="${f.id}">${escapeHtml(f.label)}</button>`;
+        const isActive = f.id === state.filter;
+        const active = isActive ? 'active' : '';
+        return `<button type="button" class="filter-chip ${active}" data-filter="${f.id}" aria-pressed="${isActive}">${escapeHtml(f.label)}</button>`;
       })
       .join('');
   }
 
   /* -------------------- Fluke SVG Illustrations -------------------- */
   function renderFlukeSvg(id) {
+    const water = `
+      <path d="M16 106 Q72 99 130 106 T244 106" fill="none" stroke="currentColor" stroke-width="2.2" opacity="0.35" stroke-linecap="round"/>
+      <path d="M54 113 Q92 109 130 113 T206 113" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.2" stroke-linecap="round"/>`;
+
     const svgs = {
       'humpback-whale': `
         <svg viewBox="0 0 260 120" class="fluke-svg" role="img" aria-label="Humpback Whale scalloped black-and-white tail fluke">
-          <path d="M130 96 C122 86 112 72 104 62 C82 40 44 22 14 26 C26 42 36 58 46 66 L54 60 L62 69 L72 62 L81 71 L91 64 L100 72 L111 66 L122 76 L130 58 L138 76 L149 66 L160 72 L169 64 L179 71 L188 62 L198 69 L206 60 L214 66 C224 58 234 42 246 26 C216 22 178 40 156 62 C148 72 138 86 130 96 Z" fill="#1C2A3A" stroke="#7CC8F8" stroke-width="2" stroke-linejoin="round"/>
-          <path d="M130 92 C123 82 115 71 107 62 C92 48 68 35 42 34 C50 45 57 54 64 60 L72 56 L81 64 L91 58 L100 66 L111 61 L122 70 L130 56 L138 70 L149 61 L160 66 L169 58 L179 64 L188 56 L196 60 C203 54 210 45 218 34 C192 35 168 48 153 62 C145 71 137 82 130 92 Z" fill="#F0F6FC" opacity="0.92"/>
-          <circle cx="88" cy="52" r="5" fill="#1C2A3A" opacity="0.7"/>
-          <circle cx="174" cy="50" r="6" fill="#1C2A3A" opacity="0.7"/>
-          <circle cx="105" cy="60" r="3.5" fill="#1C2A3A" opacity="0.65"/>
-          <path d="M123 96 L137 96 L134 114 L126 114 Z" fill="#1C2A3A" stroke="#7CC8F8" stroke-width="1.5"/>
-          <path d="M18 108 Q70 100 130 108 T242 108" fill="none" stroke="currentColor" stroke-width="2" opacity="0.28" stroke-linecap="round"/>
+          <defs>
+            <clipPath id="clip-fluke-humpback">
+              <path d="M119 110 C119 95 117 85 107 79 C82 72 44 58 12 24 C20 22 25 27 31 28 C37 24 43 29 49 30 C57 25 63 32 71 32 C79 27 86 35 95 34 C104 30 111 38 119 37 C123 36 126 40 130 54 C134 40 137 36 141 37 C149 38 156 30 165 34 C174 35 181 27 189 32 C197 32 203 25 211 30 C217 29 223 24 229 28 C235 27 240 22 248 24 C216 58 178 72 153 79 C143 85 141 95 141 110 Z"/>
+            </clipPath>
+          </defs>
+          <path d="M119 110 C119 95 117 85 107 79 C82 72 44 58 12 24 C20 22 25 27 31 28 C37 24 43 29 49 30 C57 25 63 32 71 32 C79 27 86 35 95 34 C104 30 111 38 119 37 C123 36 126 40 130 54 C134 40 137 36 141 37 C149 38 156 30 165 34 C174 35 181 27 189 32 C197 32 203 25 211 30 C217 29 223 24 229 28 C235 27 240 22 248 24 C216 58 178 72 153 79 C143 85 141 95 141 110 Z" fill="#172433" class="fluke-outline" stroke-width="2" stroke-linejoin="round"/>
+          <g clip-path="url(#clip-fluke-humpback)">
+            <path d="M26 32 C54 34 86 38 117 44 L130 59 L143 44 C174 38 206 34 234 32 C206 58 174 70 148 79 C140 82 135 87 130 93 C125 87 120 82 112 79 C86 70 54 58 26 32 Z" fill="#EEF5FC" opacity="0.96"/>
+            <path d="M58 43 C70 38 84 42 89 48 C81 53 67 52 58 43 Z" fill="#172433" opacity="0.82"/>
+            <path d="M168 41 C182 37 196 42 203 50 C192 54 176 51 168 41 Z" fill="#172433" opacity="0.78"/>
+            <path d="M98 54 C105 51 113 54 115 60 C108 63 100 60 98 54 Z" fill="#172433" opacity="0.72"/>
+            <circle cx="152" cy="59" r="3.5" fill="#172433" opacity="0.68"/>
+            <circle cx="76" cy="59" r="2.6" fill="#172433" opacity="0.6"/>
+            <circle cx="188" cy="57" r="2.8" fill="#172433" opacity="0.58"/>
+            <path d="M118 85 Q130 79 142 85 L143 112 L117 112 Z" fill="#172433"/>
+            <path d="M130 62 L130 108" stroke="#FFFFFF" stroke-width="2" opacity="0.12" stroke-linecap="round"/>
+          </g>
+          ${water}
         </svg>`,
       'southern-right-whale': `
         <svg viewBox="0 0 260 120" class="fluke-svg" role="img" aria-label="Southern Right Whale broad smooth jet-black tail fluke">
-          <path d="M130 96 C120 84 110 70 100 58 C78 34 40 16 10 22 C24 44 46 66 74 74 C94 79 114 78 125 74 L130 56 L135 74 C146 78 166 79 186 74 C214 66 236 44 250 22 C220 16 182 34 160 58 C150 70 140 84 130 96 Z" fill="#101822" stroke="#7CC8F8" stroke-width="2" stroke-linejoin="round"/>
-          <path d="M122 96 L138 96 L135 114 L125 114 Z" fill="#101822" stroke="#7CC8F8" stroke-width="1.5"/>
-          <path d="M18 108 Q70 100 130 108 T242 108" fill="none" stroke="currentColor" stroke-width="2" opacity="0.28" stroke-linecap="round"/>
+          <defs>
+            <clipPath id="clip-fluke-right">
+              <path d="M117 110 C117 93 115 82 104 75 C76 68 38 54 10 18 C46 25 86 32 122 39 L130 59 L138 39 C174 32 214 25 250 18 C222 54 184 68 156 75 C145 82 143 93 143 110 Z"/>
+            </clipPath>
+          </defs>
+          <path d="M117 110 C117 93 115 82 104 75 C76 68 38 54 10 18 C46 25 86 32 122 39 L130 59 L138 39 C174 32 214 25 250 18 C222 54 184 68 156 75 C145 82 143 93 143 110 Z" fill="#0F1722" class="fluke-outline" stroke-width="2" stroke-linejoin="round"/>
+          <g clip-path="url(#clip-fluke-right)">
+            <path d="M24 27 C58 38 92 48 122 58" fill="none" stroke="#FFFFFF" stroke-width="2.5" opacity="0.11" stroke-linecap="round"/>
+            <path d="M236 27 C202 38 168 48 138 58" fill="none" stroke="#FFFFFF" stroke-width="2.5" opacity="0.11" stroke-linecap="round"/>
+            <path d="M130 62 L130 108" stroke="#FFFFFF" stroke-width="3" opacity="0.1" stroke-linecap="round"/>
+          </g>
+          ${water}
         </svg>`,
       'blue-whale': `
         <svg viewBox="0 0 260 120" class="fluke-svg" role="img" aria-label="Blue Whale wide mottled blue-grey triangular tail fluke">
-          <path d="M130 94 C118 82 104 70 88 58 C62 40 34 30 8 34 C34 52 64 68 96 72 C110 74 122 73 128 71 L130 64 L132 71 C138 73 150 74 164 72 C196 68 226 52 252 34 C226 30 198 40 172 58 C156 70 142 82 130 94 Z" fill="#4A6E8A" stroke="#7CC8F8" stroke-width="2" stroke-linejoin="round"/>
-          <ellipse cx="78" cy="54" rx="14" ry="5" fill="#9EC2DC" opacity="0.55" transform="rotate(-14 78 54)"/>
-          <ellipse cx="182" cy="54" rx="14" ry="5" fill="#9EC2DC" opacity="0.55" transform="rotate(14 182 54)"/>
-          <ellipse cx="110" cy="64" rx="9" ry="3.5" fill="#9EC2DC" opacity="0.45"/>
-          <ellipse cx="152" cy="63" rx="10" ry="3.5" fill="#9EC2DC" opacity="0.45"/>
-          <path d="M122 94 L138 94 L135 114 L125 114 Z" fill="#4A6E8A" stroke="#7CC8F8" stroke-width="1.5"/>
-          <path d="M18 108 Q70 100 130 108 T242 108" fill="none" stroke="currentColor" stroke-width="2" opacity="0.28" stroke-linecap="round"/>
+          <defs>
+            <clipPath id="clip-fluke-blue">
+              <path d="M118 110 C119 95 116 84 105 78 C76 70 38 56 8 36 C10 33 14 33 20 33 C56 34 94 36 125 38 L130 46 L135 38 C166 36 204 34 240 33 C246 33 250 33 252 36 C222 56 184 70 155 78 C144 84 141 95 142 110 Z"/>
+            </clipPath>
+          </defs>
+          <path d="M118 110 C119 95 116 84 105 78 C76 70 38 56 8 36 C10 33 14 33 20 33 C56 34 94 36 125 38 L130 46 L135 38 C166 36 204 34 240 33 C246 33 250 33 252 36 C222 56 184 70 155 78 C144 84 141 95 142 110 Z" fill="#466B88" class="fluke-outline" stroke-width="2" stroke-linejoin="round"/>
+          <g clip-path="url(#clip-fluke-blue)">
+            <path d="M44 43 C58 39 76 43 82 51 C69 55 51 52 44 43 Z" fill="#9FC3DC" opacity="0.52"/>
+            <path d="M178 41 C194 38 212 43 218 50 C205 55 186 51 178 41 Z" fill="#9FC3DC" opacity="0.5"/>
+            <path d="M88 53 C99 49 112 52 116 59 C104 63 92 60 88 53 Z" fill="#C4DFEE" opacity="0.44"/>
+            <path d="M142 50 C154 47 166 51 170 57 C159 61 146 58 142 50 Z" fill="#C4DFEE" opacity="0.42"/>
+            <ellipse cx="127" cy="67" rx="13" ry="4.5" fill="#9FC3DC" opacity="0.38" transform="rotate(-6 127 67)"/>
+            <circle cx="64" cy="57" r="4" fill="#BBD8EC" opacity="0.38"/>
+            <circle cx="192" cy="57" r="3.5" fill="#BBD8EC" opacity="0.38"/>
+            <path d="M130 50 L130 108" stroke="#FFFFFF" stroke-width="2.2" opacity="0.14" stroke-linecap="round"/>
+          </g>
+          ${water}
         </svg>`,
       'fin-whale': `
         <svg viewBox="0 0 260 120" class="fluke-svg" role="img" aria-label="Fin Whale smooth triangular white-underside tail fluke">
-          <path d="M130 94 C119 82 106 68 92 56 C68 38 40 28 18 34 C40 52 68 68 98 73 C112 75 123 73 128 70 L130 62 L132 70 C137 73 148 75 162 73 C192 68 220 52 242 34 C220 28 192 38 168 56 C154 68 141 82 130 94 Z" fill="#2A3B4C" stroke="#7CC8F8" stroke-width="2" stroke-linejoin="round"/>
-          <path d="M130 89 C121 79 109 68 96 58 C76 44 54 37 36 39 C54 53 77 65 102 68 C113 69 123 68 128 65 L130 60 L132 65 C137 68 147 69 158 68 C183 65 206 53 224 39 C206 37 184 44 164 58 C151 68 139 79 130 89 Z" fill="#EDF4FA" opacity="0.95"/>
-          <path d="M123 94 L137 94 L134 114 L126 114 Z" fill="#2A3B4C" stroke="#7CC8F8" stroke-width="1.5"/>
-          <path d="M18 108 Q70 100 130 108 T242 108" fill="none" stroke="currentColor" stroke-width="2" opacity="0.28" stroke-linecap="round"/>
+          <defs>
+            <clipPath id="clip-fluke-fin">
+              <path d="M119 110 C120 95 117 84 106 78 C78 69 44 55 16 32 C52 35 90 38 125 40 L130 51 L135 40 C170 38 208 35 244 32 C216 55 182 69 154 78 C143 84 140 95 141 110 Z"/>
+            </clipPath>
+          </defs>
+          <path d="M119 110 C120 95 117 84 106 78 C78 69 44 55 16 32 C52 35 90 38 125 40 L130 51 L135 40 C170 38 208 35 244 32 C216 55 182 69 154 78 C143 84 140 95 141 110 Z" fill="#28394A" class="fluke-outline" stroke-width="2" stroke-linejoin="round"/>
+          <g clip-path="url(#clip-fluke-fin)">
+            <path d="M30 39 C64 41 96 43 124 45 L130 56 L136 45 C164 43 196 41 230 39 C204 57 174 68 148 76 C140 79 135 84 130 90 C125 84 120 79 112 76 C86 68 56 57 30 39 Z" fill="#EEF5FB" opacity="0.95"/>
+            <path d="M130 58 L130 108" stroke="#28394A" stroke-width="2" opacity="0.16" stroke-linecap="round"/>
+          </g>
+          ${water}
         </svg>`,
       'antarctic-minke-whale': `
         <svg viewBox="0 0 260 120" class="fluke-svg" role="img" aria-label="Antarctic Minke Whale sleek pointed tail fluke">
-          <path d="M130 94 C121 82 110 68 96 56 C74 38 50 32 30 38 C50 54 74 68 102 72 C114 74 124 72 128 69 L130 61 L132 69 C136 72 146 74 158 72 C186 68 210 54 230 38 C210 32 186 38 164 56 C150 68 139 82 130 94 Z" fill="#32465A" stroke="#7CC8F8" stroke-width="2" stroke-linejoin="round"/>
-          <path d="M130 88 C122 78 112 67 100 58 C82 45 64 41 48 43 C64 55 83 64 105 67 C115 68 124 67 128 64 L130 59 L132 64 C136 67 145 68 155 67 C177 64 196 55 212 43 C196 41 178 45 160 58 C148 67 138 78 130 88 Z" fill="#D5E3F0" opacity="0.9"/>
-          <path d="M124 94 L136 94 L134 114 L126 114 Z" fill="#32465A" stroke="#7CC8F8" stroke-width="1.5"/>
-          <path d="M18 108 Q70 100 130 108 T242 108" fill="none" stroke="currentColor" stroke-width="2" opacity="0.28" stroke-linecap="round"/>
+          <defs>
+            <clipPath id="clip-fluke-minke">
+              <path d="M122 110 C122 96 120 86 111 80 C86 71 56 57 34 36 C64 43 96 47 126 48 L130 58 L134 48 C164 47 196 43 226 36 C204 57 174 71 149 80 C140 86 138 96 138 110 Z"/>
+            </clipPath>
+          </defs>
+          <path d="M122 110 C122 96 120 86 111 80 C86 71 56 57 34 36 C64 43 96 47 126 48 L130 58 L134 48 C164 47 196 43 226 36 C204 57 174 71 149 80 C140 86 138 96 138 110 Z" fill="#2F4356" class="fluke-outline" stroke-width="2" stroke-linejoin="round"/>
+          <g clip-path="url(#clip-fluke-minke)">
+            <path d="M48 45 C74 49 100 52 125 53 L130 62 L135 53 C160 52 186 49 212 45 C190 61 166 71 146 78 C139 81 134 85 130 90 C126 85 121 81 114 78 C94 71 70 61 48 45 Z" fill="#D8E6F2" opacity="0.9"/>
+            <path d="M130 63 L130 108" stroke="#2F4356" stroke-width="1.8" opacity="0.16" stroke-linecap="round"/>
+          </g>
+          ${water}
         </svg>`,
       'orca': `
         <svg viewBox="0 0 260 120" class="fluke-svg" role="img" aria-label="Orca bright white underside tail fluke with thick black border">
-          <path d="M130 96 C120 84 108 68 94 54 C72 34 44 26 24 34 C38 54 62 72 94 76 C110 78 122 74 127 69 L130 56 L133 69 C138 74 150 78 166 76 C198 72 222 54 236 34 C216 26 188 34 166 54 C152 68 140 84 130 96 Z" fill="#0F1722" stroke="#7CC8F8" stroke-width="2" stroke-linejoin="round"/>
-          <path d="M130 88 C122 78 112 66 100 56 C82 42 62 36 44 40 C56 54 74 66 98 68 C110 69 121 67 126 63 L130 54 L134 63 C139 67 150 69 162 68 C186 66 204 54 216 40 C198 36 178 42 160 56 C148 66 138 78 130 88 Z" fill="#FFFFFF"/>
-          <path d="M123 96 L137 96 L134 114 L126 114 Z" fill="#0F1722" stroke="#7CC8F8" stroke-width="1.5"/>
-          <path d="M18 108 Q70 100 130 108 T242 108" fill="none" stroke="currentColor" stroke-width="2" opacity="0.28" stroke-linecap="round"/>
+          <defs>
+            <clipPath id="clip-fluke-orca">
+              <path d="M118 110 C118 94 116 83 105 76 C78 68 44 56 22 33 C25 29 31 28 38 30 C68 35 98 38 125 40 L130 57 L135 40 C162 38 192 35 222 30 C229 28 235 29 238 33 C216 56 182 68 155 76 C144 83 142 94 142 110 Z"/>
+            </clipPath>
+          </defs>
+          <path d="M118 110 C118 94 116 83 105 76 C78 68 44 56 22 33 C25 29 31 28 38 30 C68 35 98 38 125 40 L130 57 L135 40 C162 38 192 35 222 30 C229 28 235 29 238 33 C216 56 182 68 155 76 C144 83 142 94 142 110 Z" fill="#0D1520" class="fluke-outline" stroke-width="2" stroke-linejoin="round"/>
+          <g clip-path="url(#clip-fluke-orca)">
+            <path d="M36 39 C64 42 94 44 121 47 L130 63 L139 47 C166 44 196 42 224 39 C202 58 172 68 148 75 C139 78 134 86 130 96 C126 86 121 78 112 75 C88 68 58 58 36 39 Z" fill="#FFFFFF"/>
+            <path d="M130 64 L130 108" stroke="#0D1520" stroke-width="2.2" opacity="0.12" stroke-linecap="round"/>
+          </g>
+          ${water}
         </svg>`,
       'hourglass-dolphin': `
         <svg viewBox="0 0 260 120" class="fluke-svg" role="img" aria-label="Hourglass Dolphin small dark curved tail fluke">
-          <path d="M130 92 C123 82 115 72 104 62 C88 48 70 46 54 54 C70 64 88 74 108 75 C118 76 125 74 128 71 L130 65 L132 71 C135 74 142 76 152 75 C172 74 190 64 206 54 C190 46 172 48 156 62 C145 72 137 82 130 92 Z" fill="#182330" stroke="#7CC8F8" stroke-width="2" stroke-linejoin="round"/>
-          <path d="M125 92 L135 92 L133 112 L127 112 Z" fill="#182330" stroke="#7CC8F8" stroke-width="1.5"/>
-          <path d="M18 108 Q70 100 130 108 T242 108" fill="none" stroke="currentColor" stroke-width="2" opacity="0.28" stroke-linecap="round"/>
+          <defs>
+            <clipPath id="clip-fluke-hourglass">
+              <path d="M124 110 C125 97 123 88 116 82 C96 74 72 62 54 46 C78 52 104 56 126 58 L130 67 L134 58 C156 56 182 52 206 46 C188 62 164 74 144 82 C137 88 135 97 136 110 Z"/>
+            </clipPath>
+          </defs>
+          <path d="M124 110 C125 97 123 88 116 82 C96 74 72 62 54 46 C78 52 104 56 126 58 L130 67 L134 58 C156 56 182 52 206 46 C188 62 164 74 144 82 C137 88 135 97 136 110 Z" fill="#16212E" class="fluke-outline" stroke-width="2" stroke-linejoin="round"/>
+          <g clip-path="url(#clip-fluke-hourglass)">
+            <path d="M68 54 C88 61 108 66 124 71" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.13" stroke-linecap="round"/>
+            <path d="M192 54 C172 61 152 66 136 71" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.13" stroke-linecap="round"/>
+            <path d="M130 69 L130 108" stroke="#FFFFFF" stroke-width="2" opacity="0.14" stroke-linecap="round"/>
+          </g>
+          ${water}
         </svg>`
     };
     return svgs[id] || '';
@@ -221,7 +425,7 @@
       speciesGridEl.innerHTML = `
         <div class="empty-state">
           <p>No species match this filter yet.</p>
-          <button type="button" class="reset-filter-btn" id="reset-filter-btn">Show All ${escapeHtml(window.ANTARCTICA_CATEGORIES[state.category].label)}</button>
+          <button type="button" class="reset-filter-btn" id="reset-filter-btn">Show All ${escapeHtml(getActiveCategories()[state.category].label)}</button>
         </div>
       `;
       const resetBtn = document.getElementById('reset-filter-btn');
@@ -250,6 +454,9 @@
             <div class="card-body">
               <h2 class="card-title">${escapeHtml(sp.name)}</h2>
               <p class="card-scientific">${escapeHtml(sp.scientific)}</p>
+              <div class="card-freq-row">
+                ${renderFrequencyIndicator(sp.tripFrequency)}
+              </div>
               <p class="card-tagline">${escapeHtml(sp.tagline)}</p>
             </div>
           </button>
@@ -322,15 +529,16 @@
     detailView.innerHTML = `
       <div class="detail-hero">
         <div class="detail-image-wrap">
-          <img src="${sp.image}" alt="${escapeHtml(sp.name)}">
+          <img src="${sp.image}" alt="${escapeHtml(sp.name)}" decoding="async">
         </div>
         <div class="detail-header-content">
           <h2 class="detail-title">${escapeHtml(sp.name)}</h2>
           <div class="detail-meta-row">
             <span class="detail-scientific">${escapeHtml(sp.scientific)}</span>
             <span class="detail-status">${escapeHtml(sp.status)}</span>
+            ${renderFrequencyIndicator(sp.tripFrequency, true)}
           </div>
-          <button type="button" id="spot-toggle-btn" class="spot-action-btn ${spotted ? 'spotted' : ''}">
+          <button type="button" id="spot-toggle-btn" class="spot-action-btn ${spotted ? 'spotted' : ''}" aria-pressed="${spotted}">
             ${spotted ? '✓ Spotted on Expedition' : '+ Mark as Spotted'}
           </button>
           ${spotted ? `<p class="spot-timestamp">Logged ${escapeHtml(spottedTime)}</p>` : ''}
@@ -408,6 +616,15 @@
             <span class="stat-label">Best Spotted</span>
             <span class="stat-value">${escapeHtml(sp.bestSpotted)}</span>
           </div>
+          ${
+            sp.bestMonths
+              ? `
+          <div class="stat-box stat-box-full">
+            <span class="stat-label">Best Months</span>
+            <span class="stat-value">${escapeHtml(sp.bestMonths)}</span>
+          </div>`
+              : ''
+          }
         </div>
       </section>
 
@@ -470,18 +687,47 @@
   }
 
   /* -------------------- Navigation & Views -------------------- */
+  function setRegion(regionKey, pushHash = true) {
+    if (!REGIONS[regionKey]) return;
+    state.region = regionKey;
+    try {
+      localStorage.setItem(STORAGE_REGION, regionKey);
+    } catch {
+      // Ignore storage errors
+    }
+    state.category = REGIONS[regionKey].defaultCategory;
+    state.filter = 'all';
+    state.selectedSpeciesId = null;
+    pushedDetailState = false;
+    applyRegionUI();
+    setCategory(state.category, pushHash);
+  }
+
   function setCategory(cat, pushHash = true) {
-    if (!window.ANTARCTICA_CATEGORIES[cat]) return;
+    const catRegion = findRegionForCategory(cat);
+    if (!catRegion) return;
+    if (catRegion !== state.region) {
+      state.region = catRegion;
+      try {
+        localStorage.setItem(STORAGE_REGION, catRegion);
+      } catch {
+        // Ignore storage errors
+      }
+      applyRegionUI();
+    }
+
     state.category = cat;
     state.filter = 'all';
     state.selectedSpeciesId = null;
 
-    navTabs.forEach((tab) => {
-      const isActive = tab.getAttribute('data-category') === cat;
-      tab.classList.toggle('active', isActive);
-      if (isActive) tab.setAttribute('aria-current', 'page');
-      else tab.removeAttribute('aria-current');
-    });
+    if (bottomNavEl) {
+      bottomNavEl.querySelectorAll('.nav-tab').forEach((tab) => {
+        const isActive = tab.getAttribute('data-category') === cat;
+        tab.classList.toggle('active', isActive);
+        if (isActive) tab.setAttribute('aria-current', 'page');
+        else tab.removeAttribute('aria-current');
+      });
+    }
 
     backBtn.classList.add('hidden');
     brandHeader.classList.remove('hidden');
@@ -501,15 +747,32 @@
     const sp = findSpecies(id);
     if (!sp) return;
 
+    const spRegion = findRegionForSpecies(id);
+    if (spRegion && spRegion !== state.region) {
+      state.region = spRegion;
+      try {
+        localStorage.setItem(STORAGE_REGION, spRegion);
+      } catch {
+        // Ignore storage errors
+      }
+      applyRegionUI();
+    }
+
+    if (!state.selectedSpeciesId) {
+      listScrollY = window.scrollY;
+    }
+
     state.category = sp.category;
     state.selectedSpeciesId = id;
 
-    navTabs.forEach((tab) => {
-      const isActive = tab.getAttribute('data-category') === sp.category;
-      tab.classList.toggle('active', isActive);
-      if (isActive) tab.setAttribute('aria-current', 'page');
-      else tab.removeAttribute('aria-current');
-    });
+    if (bottomNavEl) {
+      bottomNavEl.querySelectorAll('.nav-tab').forEach((tab) => {
+        const isActive = tab.getAttribute('data-category') === sp.category;
+        tab.classList.toggle('active', isActive);
+        if (isActive) tab.setAttribute('aria-current', 'page');
+        else tab.removeAttribute('aria-current');
+      });
+    }
 
     brandHeader.classList.add('hidden');
     backBtn.classList.remove('hidden');
@@ -520,18 +783,31 @@
     window.scrollTo({ top: 0, behavior: 'instant' });
 
     if (pushHash) {
+      pushedDetailState = true;
       history.pushState({ speciesId: id }, '', `#species/${id}`);
     }
   }
 
-  function closeDetail() {
+  function exitDetailView(restoreScroll = true) {
     state.selectedSpeciesId = null;
+    pushedDetailState = false;
     backBtn.classList.add('hidden');
     brandHeader.classList.remove('hidden');
     detailView.classList.add('hidden');
     listView.classList.remove('hidden');
     renderFilters();
     renderSpeciesGrid();
+    if (restoreScroll) {
+      window.scrollTo({ top: listScrollY, behavior: 'instant' });
+    }
+  }
+
+  function closeDetail() {
+    if (pushedDetailState) {
+      history.back();
+      return;
+    }
+    exitDetailView(true);
     history.replaceState(null, '', `#${state.category}`);
   }
 
@@ -544,7 +820,11 @@
         return;
       }
     }
-    if (window.ANTARCTICA_CATEGORIES[hash]) {
+    if (state.selectedSpeciesId && (!hash || hash === state.category)) {
+      exitDetailView(true);
+      return;
+    }
+    if (findRegionForCategory(hash)) {
       setCategory(hash, false);
       return;
     }
@@ -810,11 +1090,25 @@
   });
 
   /* -------------------- Event Listeners -------------------- */
-  navTabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
+  if (bottomNavEl) {
+    bottomNavEl.addEventListener('click', (e) => {
+      const tab = e.target.closest('.nav-tab');
+      if (!tab) return;
       setCategory(tab.getAttribute('data-category'));
     });
-  });
+  }
+
+  if (regionBtn) {
+    regionBtn.addEventListener('click', () => {
+      const nextRegion = state.region === 'antarctica' ? 'ushuaia' : 'antarctica';
+      setRegion(nextRegion, true);
+      showToast(
+        nextRegion === 'ushuaia'
+          ? 'Switched to Ushuaia Wildlife Guide'
+          : 'Switched to Antarctica Wildlife Guide'
+      );
+    });
+  }
 
   filterChipsEl.addEventListener('click', (e) => {
     const chip = e.target.closest('.filter-chip');
@@ -824,7 +1118,8 @@
     renderSpeciesGrid();
     const activeChip = filterChipsEl.querySelector('.filter-chip.active');
     if (activeChip) {
-      activeChip.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      activeChip.scrollIntoView({ behavior: reduceMotion ? 'instant' : 'smooth', inline: 'nearest', block: 'nearest' });
     }
   });
 
@@ -859,9 +1154,15 @@
 
   window.addEventListener('popstate', syncFromHash);
 
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && state.selectedSpeciesId) {
+      closeDetail();
+    }
+  });
+
   /* -------------------- Boot -------------------- */
   applyTheme();
-  updateCounts();
+  applyRegionUI();
   syncFromHash();
   registerServiceWorker();
 })();
