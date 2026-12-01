@@ -1,7 +1,7 @@
 /* Antarctica Wildlife Field Guide — Android & iOS Offline-First Service Worker */
 
 const CACHE_PREFIX = 'antarctica-wildlife-';
-const CACHE_NAME = 'antarctica-wildlife-v10';
+const CACHE_NAME = 'antarctica-wildlife-v15';
 
 const CORE_ASSETS = [
   './',
@@ -10,9 +10,11 @@ const CORE_ASSETS = [
   './css/styles.css',
   './js/species-data.js',
   './js/ushuaia-data.js',
+  './js/quiz-images.js',
   './js/app.js',
   './images/icon-192.png',
-  './images/icon-512.png'
+  './images/icon-512.png',
+  './images/20261201_015041.jpg'
 ];
 
 const IMAGE_ASSETS = [
@@ -65,10 +67,153 @@ const IMAGE_ASSETS = [
   './images/southern-river-otter.jpg',
   './images/south-american-fur-seal.jpg',
   './images/peales-dolphin.jpg',
-  './images/commersons-dolphin.jpg'
+  './images/commersons-dolphin.jpg',
+  './images/fuegian-steamer-duck.jpg',
+  './images/chimango-caracara.jpg',
+  './images/black-faced-ibis.jpg',
+  './images/kelp-goose.jpg',
+  './images/rock-shag.jpg',
+  './images/dolphin-gull.jpg',
+  './images/austral-thrush.jpg',
+  './images/magellanic-oystercatcher.jpg',
+  './images/thorn-tailed-rayadito.jpg',
+  './images/crested-duck.jpg',
+  './images/south-american-tern.jpg',
+  './images/european-rabbit.jpg'
 ];
 
-const ALL_ASSETS = [...CORE_ASSETS, ...IMAGE_ASSETS];
+const QUIZ_IMAGE_ASSETS = [
+  './images/quiz/adelie-penguin-q1.jpg',
+  './images/quiz/adelie-penguin-q2.jpg',
+  './images/quiz/andean-condor-q1.jpg',
+  './images/quiz/andean-condor-q2.jpg',
+  './images/quiz/antarctic-fur-seal-q1.jpg',
+  './images/quiz/antarctic-fur-seal-q2.jpg',
+  './images/quiz/antarctic-minke-whale-q1.jpg',
+  './images/quiz/antarctic-minke-whale-q2.jpg',
+  './images/quiz/antarctic-shag-q1.jpg',
+  './images/quiz/antarctic-shag-q2.jpg',
+  './images/quiz/antarctic-tern-q1.jpg',
+  './images/quiz/antarctic-tern-q2.jpg',
+  './images/quiz/austral-parakeet-q1.jpg',
+  './images/quiz/austral-parakeet-q2.jpg',
+  './images/quiz/austral-thrush-q1.jpg',
+  './images/quiz/austral-thrush-q2.jpg',
+  './images/quiz/black-browed-albatross-q1.jpg',
+  './images/quiz/black-browed-albatross-q2.jpg',
+  './images/quiz/black-faced-ibis-q1.jpg',
+  './images/quiz/black-faced-ibis-q2.jpg',
+  './images/quiz/blue-whale-q1.jpg',
+  './images/quiz/blue-whale-q2.jpg',
+  './images/quiz/cape-petrel-q1.jpg',
+  './images/quiz/cape-petrel-q2.jpg',
+  './images/quiz/chimango-caracara-q1.jpg',
+  './images/quiz/chimango-caracara-q2.jpg',
+  './images/quiz/chinstrap-penguin-q1.jpg',
+  './images/quiz/chinstrap-penguin-q2.jpg',
+  './images/quiz/crabeater-seal-q1.jpg',
+  './images/quiz/crabeater-seal-q2.jpg',
+  './images/quiz/crested-duck-q1.jpg',
+  './images/quiz/crested-duck-q2.jpg',
+  './images/quiz/dolphin-gull-q1.jpg',
+  './images/quiz/dolphin-gull-q2.jpg',
+  './images/quiz/emperor-penguin-q1.jpg',
+  './images/quiz/emperor-penguin-q2.jpg',
+  './images/quiz/european-rabbit-q1.jpg',
+  './images/quiz/european-rabbit-q2.jpg',
+  './images/quiz/fin-whale-q1.jpg',
+  './images/quiz/fin-whale-q2.jpg',
+  './images/quiz/fuegian-red-fox-q1.jpg',
+  './images/quiz/fuegian-red-fox-q2.jpg',
+  './images/quiz/fuegian-steamer-duck-q1.jpg',
+  './images/quiz/fuegian-steamer-duck-q2.jpg',
+  './images/quiz/gentoo-penguin-q1.jpg',
+  './images/quiz/gentoo-penguin-q2.jpg',
+  './images/quiz/guanaco-q1.jpg',
+  './images/quiz/guanaco-q2.jpg',
+  './images/quiz/hourglass-dolphin-q1.jpg',
+  './images/quiz/hourglass-dolphin-q2.jpg',
+  './images/quiz/humpback-whale-q1.jpg',
+  './images/quiz/humpback-whale-q2.jpg',
+  './images/quiz/imperial-cormorant-q1.jpg',
+  './images/quiz/imperial-cormorant-q2.jpg',
+  './images/quiz/kelp-goose-q1.jpg',
+  './images/quiz/kelp-goose-q2.jpg',
+  './images/quiz/kelp-gull-q1.jpg',
+  './images/quiz/kelp-gull-q2.jpg',
+  './images/quiz/king-penguin-q1.jpg',
+  './images/quiz/king-penguin-q2.jpg',
+  './images/quiz/leopard-seal-q1.jpg',
+  './images/quiz/leopard-seal-q2.jpg',
+  './images/quiz/light-mantled-albatross-q1.jpg',
+  './images/quiz/light-mantled-albatross-q2.jpg',
+  './images/quiz/macaroni-penguin-q1.jpg',
+  './images/quiz/macaroni-penguin-q2.jpg',
+  './images/quiz/magellanic-oystercatcher-q1.jpg',
+  './images/quiz/magellanic-oystercatcher-q2.jpg',
+  './images/quiz/magellanic-penguin-q1.jpg',
+  './images/quiz/magellanic-penguin-q2.jpg',
+  './images/quiz/magellanic-woodpecker-q1.jpg',
+  './images/quiz/magellanic-woodpecker-q2.jpg',
+  './images/quiz/north-american-beaver-q1.jpg',
+  './images/quiz/north-american-beaver-q2.jpg',
+  './images/quiz/orca-q1.jpg',
+  './images/quiz/orca-q2.jpg',
+  './images/quiz/rock-shag-q1.jpg',
+  './images/quiz/rock-shag-q2.jpg',
+  './images/quiz/ross-seal-q1.jpg',
+  './images/quiz/ross-seal-q2.jpg',
+  './images/quiz/snow-petrel-q1.jpg',
+  './images/quiz/snow-petrel-q2.jpg',
+  './images/quiz/snowy-sheathbill-q1.jpg',
+  './images/quiz/snowy-sheathbill-q2.jpg',
+  './images/quiz/south-american-fur-seal-q1.jpg',
+  './images/quiz/south-american-fur-seal-q2.jpg',
+  './images/quiz/south-american-sea-lion-q1.jpg',
+  './images/quiz/south-american-sea-lion-q2.jpg',
+  './images/quiz/south-american-tern-q1.jpg',
+  './images/quiz/south-american-tern-q2.jpg',
+  './images/quiz/south-polar-skua-q1.jpg',
+  './images/quiz/south-polar-skua-q2.jpg',
+  './images/quiz/southern-caracara-q1.jpg',
+  './images/quiz/southern-caracara-q2.jpg',
+  './images/quiz/southern-elephant-seal-q1.jpg',
+  './images/quiz/southern-elephant-seal-q2.jpg',
+  './images/quiz/southern-giant-petrel-q1.jpg',
+  './images/quiz/southern-giant-petrel-q2.jpg',
+  './images/quiz/southern-right-whale-q1.jpg',
+  './images/quiz/southern-right-whale-q2.jpg',
+  './images/quiz/southern-river-otter-q1.jpg',
+  './images/quiz/southern-river-otter-q2.jpg',
+  './images/quiz/thorn-tailed-rayadito-q1.jpg',
+  './images/quiz/thorn-tailed-rayadito-q2.jpg',
+  './images/quiz/upland-goose-q1.jpg',
+  './images/quiz/upland-goose-q2.jpg',
+  './images/quiz/ushuaia-black-browed-albatross-q1.jpg',
+  './images/quiz/ushuaia-black-browed-albatross-q2.jpg',
+  './images/quiz/ushuaia-gentoo-penguin-q1.jpg',
+  './images/quiz/ushuaia-gentoo-penguin-q2.jpg',
+  './images/quiz/ushuaia-humpback-whale-q1.jpg',
+  './images/quiz/ushuaia-humpback-whale-q2.jpg',
+  './images/quiz/ushuaia-kelp-gull-q1.jpg',
+  './images/quiz/ushuaia-kelp-gull-q2.jpg',
+  './images/quiz/ushuaia-king-penguin-q1.jpg',
+  './images/quiz/ushuaia-king-penguin-q2.jpg',
+  './images/quiz/ushuaia-magellanic-penguin-q1.jpg',
+  './images/quiz/ushuaia-magellanic-penguin-q2.jpg',
+  './images/quiz/ushuaia-orca-q1.jpg',
+  './images/quiz/ushuaia-orca-q2.jpg',
+  './images/quiz/ushuaia-sea-lion-q1.jpg',
+  './images/quiz/ushuaia-sea-lion-q2.jpg',
+  './images/quiz/ushuaia-southern-giant-petrel-q1.jpg',
+  './images/quiz/ushuaia-southern-giant-petrel-q2.jpg',
+  './images/quiz/wandering-albatross-q1.jpg',
+  './images/quiz/wandering-albatross-q2.jpg',
+  './images/quiz/weddell-seal-q1.jpg',
+  './images/quiz/weddell-seal-q2.jpg'
+];
+
+const ALL_ASSETS = [...CORE_ASSETS, ...IMAGE_ASSETS, ...QUIZ_IMAGE_ASSETS];
 const BATCH_SIZE = 4;
 const FETCH_TIMEOUT_MS = 15000;
 const MAX_RETRIES = 1;
@@ -175,7 +320,7 @@ async function migratePreviousImages(newCache, oldKeys) {
   for (const key of oldKeys) {
     if (!key.startsWith(CACHE_PREFIX)) continue;
     const oldCache = await caches.open(key);
-    for (const url of IMAGE_ASSETS) {
+    for (const url of [...IMAGE_ASSETS, ...QUIZ_IMAGE_ASSETS]) {
       const alreadyInNew = await newCache.match(url, { ignoreSearch: true, ignoreVary: true });
       if (alreadyInNew) continue;
       const oldMatch = await oldCache.match(url, { ignoreSearch: true, ignoreVary: true });

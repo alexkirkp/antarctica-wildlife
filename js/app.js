@@ -8,6 +8,7 @@
   const STORAGE_SPOTTED = 'antarctica_spotted_v1';
   const STORAGE_THEME = 'antarctica_sun_mode_v1';
   const STORAGE_REGION = 'antarctica_region_v1';
+  const STORAGE_QUIZ_BEST = 'antarctica_quiz_best_v1';
   const STORAGE_IOS_BANNER_DISMISSED = 'antarctica_ios_banner_dismissed_v1';
   const STORAGE_ANDROID_BANNER_DISMISSED = 'antarctica_android_banner_dismissed_v1';
 
@@ -36,7 +37,23 @@
     }
   };
 
-  const initialRegion = localStorage.getItem(STORAGE_REGION) === 'ushuaia' ? 'ushuaia' : 'antarctica';
+  function safeGetItem(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+
+  function safeSetItem(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  const initialRegion = safeGetItem(STORAGE_REGION) === 'ushuaia' ? 'ushuaia' : 'antarctica';
 
   const state = {
     region: initialRegion,
@@ -44,7 +61,7 @@
     filter: 'all',
     selectedSpeciesId: null,
     spotted: loadSpotted(),
-    sunMode: localStorage.getItem(STORAGE_THEME) === 'true'
+    sunMode: safeGetItem(STORAGE_THEME) === 'true'
   };
 
   // DOM References
@@ -52,6 +69,7 @@
   const brandHeader = document.getElementById('brand-header');
   const brandTitle = document.getElementById('brand-title');
   const spottedSummary = document.getElementById('spotted-summary');
+  const scorePill = document.getElementById('score-pill');
   const offlinePill = document.getElementById('offline-pill');
   const offlinePillText = document.getElementById('offline-pill-text');
   const iosInstallBanner = document.getElementById('ios-install-banner');
@@ -62,12 +80,14 @@
   const regionBtn = document.getElementById('region-btn');
   const regionIcon = document.getElementById('region-icon');
   const regionLabel = document.getElementById('region-label');
+  const quizBtn = document.getElementById('quiz-btn');
   const contrastBtn = document.getElementById('contrast-btn');
   const contrastIcon = document.getElementById('contrast-icon');
   const contrastLabel = document.getElementById('contrast-label');
 
   const listView = document.getElementById('list-view');
   const detailView = document.getElementById('detail-view');
+  const quizView = document.getElementById('quiz-view');
   const filterChipsEl = document.getElementById('filter-chips');
   const speciesGridEl = document.getElementById('species-grid');
   const bottomNavEl = document.getElementById('bottom-nav');
@@ -76,6 +96,7 @@
   let toastTimer = null;
   let listScrollY = 0;
   let pushedDetailState = false;
+  let pushedQuizState = false;
 
   const SUN_ICON_SVG =
     '<circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2.2"/>' +
@@ -108,16 +129,18 @@
   function toggleSpotted(id) {
     const species = findSpecies(id);
     if (!species) return;
+    const pts = getSpeciesPoints(species);
 
     if (state.spotted[id]) {
       delete state.spotted[id];
-      showToast(`Removed ${species.name} from sightings`);
+      showToast(`Removed ${species.name} (-${pts} pts)`);
     } else {
       state.spotted[id] = new Date().toISOString();
-      showToast(`Spotted: ${species.name}!`);
+      showToast(`Spotted: ${species.name}! +${pts} pts`);
+      showSpottedPopup();
     }
     saveSpotted();
-    updateCounts();
+    updateCounts(true);
 
     if (state.selectedSpeciesId === id) {
       renderDetail(id);
@@ -125,6 +148,28 @@
       renderSpeciesGrid();
     }
   }
+
+  /* TEMPORARY JOKE POPUP */
+  function showSpottedPopup() {
+    const popup = document.getElementById('spotted-popup');
+    if (!popup) return;
+    popup.classList.remove('hidden');
+
+    const close = () => {
+      popup.classList.add('hidden');
+      document.removeEventListener('keydown', onKeyDown);
+    };
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') close();
+    };
+
+    const closeBtn = document.getElementById('spotted-popup-close');
+    const backdrop = popup.querySelector('[data-close-popup]');
+    if (closeBtn) closeBtn.onclick = close;
+    if (backdrop) backdrop.onclick = close;
+    document.addEventListener('keydown', onKeyDown);
+  }
+  /* /TEMPORARY JOKE POPUP */
 
   /* -------------------- Data Helpers -------------------- */
   function getActiveRegion() {
@@ -152,11 +197,22 @@
   }
 
   const TRIP_FREQUENCY_META = {
-    'very-common': { label: 'Very Common', level: 4, hint: 'Almost guaranteed on trips' },
-    'common': { label: 'Common', level: 3, hint: 'Regularly seen on trips' },
-    'uncommon': { label: 'Uncommon', level: 2, hint: 'Occasionally seen on trips' },
-    'rare': { label: 'Rare', level: 1, hint: 'Rarely seen on trips' }
+    'very-common': { label: 'Very Common', level: 4, points: 10, hint: 'Almost guaranteed on trips' },
+    'common': { label: 'Common', level: 3, points: 25, hint: 'Regularly seen on trips' },
+    'uncommon': { label: 'Uncommon', level: 2, points: 50, hint: 'Occasionally seen on trips' },
+    'rare': { label: 'Rare', level: 1, points: 100, hint: 'Rarely seen on trips' }
   };
+
+  function getSpeciesPoints(species) {
+    const meta = species && TRIP_FREQUENCY_META[species.tripFrequency];
+    return meta ? meta.points : 10;
+  }
+
+  function renderPointsBadge(species, spotted = false) {
+    const pts = getSpeciesPoints(species);
+    const freqClass = species && species.tripFrequency ? `pts-${escapeHtml(species.tripFrequency)}` : '';
+    return `<span class="points-pill ${freqClass} ${spotted ? 'earned' : ''}" title="Worth ${pts} points when spotted">${spotted ? '★' : '+'} ${pts} pts</span>`;
+  }
 
   function renderFrequencyIndicator(freqKey, showContext = false) {
     const meta = TRIP_FREQUENCY_META[freqKey];
@@ -254,16 +310,28 @@
         isUshuaia ? 'Switch to Antarctica Wildlife guide' : 'Switch to Ushuaia Wildlife guide'
       );
     }
-    if (regionIcon) regionIcon.textContent = isUshuaia ? '🧊' : '🏔️';
-    if (regionLabel) regionLabel.textContent = isUshuaia ? 'Antarctica' : 'Ushuaia';
+    if (regionIcon) regionIcon.textContent = isUshuaia ? '🏔️' : '🧊';
+    if (regionLabel) regionLabel.textContent = isUshuaia ? 'Ushuaia' : 'Antarctica';
     renderBottomNav();
   }
 
-  function updateCounts() {
+  function updateCounts(animateScore = false) {
     const speciesList = getActiveSpecies();
     const total = speciesList.length;
-    const totalSpotted = speciesList.filter((s) => isSpotted(s.id)).length;
+    const spottedSpecies = speciesList.filter((s) => isSpotted(s.id));
+    const totalSpotted = spottedSpecies.length;
+    const totalScore = spottedSpecies.reduce((sum, s) => sum + getSpeciesPoints(s), 0);
     spottedSummary.textContent = `${totalSpotted} of ${total} species spotted`;
+
+    if (scorePill) {
+      scorePill.textContent = `⭐ ${totalScore.toLocaleString()} pts`;
+      scorePill.classList.toggle('has-score', totalScore > 0);
+      if (animateScore) {
+        scorePill.classList.remove('bump');
+        void scorePill.offsetWidth;
+        scorePill.classList.add('bump');
+      }
+    }
 
     Object.keys(getActiveCategories()).forEach((cat) => {
       const catSpecies = getCategorySpecies(cat);
@@ -456,6 +524,7 @@
               <p class="card-scientific">${escapeHtml(sp.scientific)}</p>
               <div class="card-freq-row">
                 ${renderFrequencyIndicator(sp.tripFrequency)}
+                ${renderPointsBadge(sp, spotted)}
               </div>
               <p class="card-tagline">${escapeHtml(sp.tagline)}</p>
             </div>
@@ -537,9 +606,10 @@
             <span class="detail-scientific">${escapeHtml(sp.scientific)}</span>
             <span class="detail-status">${escapeHtml(sp.status)}</span>
             ${renderFrequencyIndicator(sp.tripFrequency, true)}
+            ${renderPointsBadge(sp, spotted)}
           </div>
           <button type="button" id="spot-toggle-btn" class="spot-action-btn ${spotted ? 'spotted' : ''}" aria-pressed="${spotted}">
-            ${spotted ? '✓ Spotted on Expedition' : '+ Mark as Spotted'}
+            ${spotted ? `✓ Spotted (+${getSpeciesPoints(sp)} pts)` : `+ Mark as Spotted (+${getSpeciesPoints(sp)} pts)`}
           </button>
           ${spotted ? `<p class="spot-timestamp">Logged ${escapeHtml(spottedTime)}</p>` : ''}
         </div>
@@ -686,6 +756,304 @@
     });
   }
 
+  /* -------------------- Practice Identification Quiz -------------------- */
+  const quizState = {
+    active: false,
+    categoryFilter: 'all',
+    currentQuestion: null,
+    correct: 0,
+    total: 0,
+    streak: 0,
+    bestStreak: Number(safeGetItem(STORAGE_QUIZ_BEST)) || 0,
+    recentIds: []
+  };
+
+  function shuffleArray(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function pickQuizPhoto(species) {
+    const altMap = window.QUIZ_IMAGES || {};
+    const alts = Array.isArray(altMap[species.id]) ? altMap[species.id] : [];
+    if (alts.length > 0) {
+      const url = alts[Math.floor(Math.random() * alts.length)];
+      return { url, isAlt: true };
+    }
+    return { url: species.image, isAlt: false };
+  }
+
+  function buildQuizQuestion() {
+    const allRegionSpecies = getActiveSpecies();
+    const pool =
+      quizState.categoryFilter === 'all'
+        ? allRegionSpecies
+        : allRegionSpecies.filter((s) => s.category === quizState.categoryFilter);
+
+    if (pool.length === 0) return null;
+
+    // Avoid repeating recent species
+    const freshPool = pool.filter((s) => !quizState.recentIds.includes(s.id));
+    const candidates = freshPool.length > 0 ? freshPool : pool;
+    const species = candidates[Math.floor(Math.random() * candidates.length)];
+
+    quizState.recentIds.push(species.id);
+    if (quizState.recentIds.length > Math.min(8, Math.floor(pool.length / 2))) {
+      quizState.recentIds.shift();
+    }
+
+    // Build 3 smart distractors: similar -> same category -> same region
+    const distractors = [];
+    const usedIds = new Set([species.id]);
+
+    const addFrom = (list) => {
+      for (const item of shuffleArray(list)) {
+        if (distractors.length >= 3) break;
+        if (item && !usedIds.has(item.id)) {
+          usedIds.add(item.id);
+          distractors.push(item);
+        }
+      }
+    };
+
+    const similarList = (species.similar || []).map((id) => findSpecies(id)).filter(Boolean);
+    addFrom(similarList);
+    addFrom(allRegionSpecies.filter((s) => s.category === species.category));
+    addFrom(allRegionSpecies);
+
+    const photo = pickQuizPhoto(species);
+    return {
+      species,
+      imageUrl: photo.url,
+      isAltPhoto: photo.isAlt,
+      options: shuffleArray([species, ...distractors]),
+      answeredId: null
+    };
+  }
+
+  function openQuiz(pushHash = true) {
+    if (!quizView) return;
+    if (!quizState.active && !state.selectedSpeciesId) {
+      listScrollY = window.scrollY;
+    }
+    quizState.active = true;
+    state.selectedSpeciesId = null;
+    quizState.categoryFilter = 'all';
+    quizState.recentIds = [];
+    quizState.currentQuestion = buildQuizQuestion();
+
+    if (quizBtn) {
+      quizBtn.classList.add('active');
+      quizBtn.setAttribute('aria-pressed', 'true');
+    }
+    brandHeader.classList.add('hidden');
+    backBtn.classList.remove('hidden');
+    listView.classList.add('hidden');
+    detailView.classList.add('hidden');
+    quizView.classList.remove('hidden');
+    if (bottomNavEl) bottomNavEl.classList.add('hidden');
+
+    renderQuiz();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+
+    if (pushHash) {
+      pushedQuizState = true;
+      history.pushState({ quiz: true }, '', '#quiz');
+    }
+  }
+
+  function exitQuizView(restoreScroll = true) {
+    if (!quizState.active) return;
+    quizState.active = false;
+    pushedQuizState = false;
+    if (quizBtn) {
+      quizBtn.classList.remove('active');
+      quizBtn.setAttribute('aria-pressed', 'false');
+    }
+    if (quizView) quizView.classList.add('hidden');
+    if (bottomNavEl) bottomNavEl.classList.remove('hidden');
+    backBtn.classList.add('hidden');
+    brandHeader.classList.remove('hidden');
+    listView.classList.remove('hidden');
+    if (restoreScroll) {
+      window.scrollTo({ top: listScrollY, behavior: 'instant' });
+    }
+  }
+
+  function closeQuiz(restoreScroll = true) {
+    if (!quizState.active) return;
+    if (restoreScroll && pushedQuizState) {
+      history.back();
+      return;
+    }
+    exitQuizView(restoreScroll);
+    if (restoreScroll) {
+      history.replaceState(null, '', `#${state.category}`);
+    }
+  }
+
+  function handleQuizAnswer(chosenId) {
+    const q = quizState.currentQuestion;
+    if (!q || q.answeredId) return;
+    q.answeredId = chosenId;
+    quizState.total += 1;
+
+    if (chosenId === q.species.id) {
+      quizState.correct += 1;
+      quizState.streak += 1;
+      if (quizState.streak > quizState.bestStreak) {
+        quizState.bestStreak = quizState.streak;
+        try {
+          localStorage.setItem(STORAGE_QUIZ_BEST, String(quizState.bestStreak));
+        } catch {
+          // Ignore storage errors
+        }
+      }
+    } else {
+      quizState.streak = 0;
+    }
+    renderQuiz();
+  }
+
+  function renderQuiz() {
+    if (!quizView) return;
+    const q = quizState.currentQuestion;
+    if (!q) return;
+
+    const categories = getActiveCategories();
+    const region = getActiveRegion();
+    const answered = Boolean(q.answeredId);
+    const isCorrect = q.answeredId === q.species.id;
+
+    const catChips = [
+      { id: 'all', label: `All ${region.id === 'ushuaia' ? 'Ushuaia' : 'Antarctica'}` },
+      ...Object.values(categories).map((c) => ({ id: c.id, label: c.label }))
+    ];
+
+    quizView.innerHTML = `
+      <div class="quiz-header-card">
+        <div class="quiz-stats-row">
+          <div class="quiz-stat">
+            <span class="quiz-stat-label">Score</span>
+            <span class="quiz-stat-value">${quizState.correct}/${quizState.total}</span>
+          </div>
+          <div class="quiz-stat">
+            <span class="quiz-stat-label">Streak</span>
+            <span class="quiz-stat-value">🔥 ${quizState.streak}</span>
+          </div>
+          <div class="quiz-stat">
+            <span class="quiz-stat-label">Best</span>
+            <span class="quiz-stat-value">🏆 ${quizState.bestStreak}</span>
+          </div>
+        </div>
+        <div class="quiz-filter-chips" role="group" aria-label="Quiz category filter">
+          ${catChips
+            .map(
+              (c) => `
+            <button type="button" class="filter-chip ${quizState.categoryFilter === c.id ? 'active' : ''}" data-quiz-cat="${c.id}">
+              ${escapeHtml(c.label)}
+            </button>`
+            )
+            .join('')}
+        </div>
+      </div>
+
+      <div class="quiz-card">
+        <div class="quiz-image-wrap">
+          <img id="quiz-photo" src="${q.imageUrl}" alt="Wildlife species to identify" decoding="async">
+          <span class="quiz-photo-badge">${q.isAltPhoto ? 'Field Photo' : 'Guide Photo'}</span>
+        </div>
+
+        <h2 class="quiz-prompt">Which species is this?</h2>
+
+        <div class="quiz-options" role="group" aria-label="Answer choices">
+          ${q.options
+            .map((opt) => {
+              let cls = 'quiz-option-btn';
+              if (answered) {
+                if (opt.id === q.species.id) cls += ' is-correct';
+                else if (opt.id === q.answeredId) cls += ' is-wrong';
+                else cls += ' is-dimmed';
+              }
+              return `
+                <button type="button" class="${cls}" data-quiz-option="${opt.id}" ${answered ? 'disabled' : ''}>
+                  <span class="quiz-option-name">${escapeHtml(opt.name)}</span>
+                  ${answered && opt.id === q.species.id ? '<span class="quiz-option-mark" aria-hidden="true">✓</span>' : ''}
+                  ${answered && opt.id === q.answeredId && opt.id !== q.species.id ? '<span class="quiz-option-mark" aria-hidden="true">✕</span>' : ''}
+                </button>`;
+            })
+            .join('')}
+        </div>
+
+        ${
+          answered
+            ? `
+          <div class="quiz-feedback ${isCorrect ? 'correct' : 'wrong'}">
+            <p class="quiz-feedback-title">
+              ${isCorrect ? `✓ Correct! That's the ${escapeHtml(q.species.name)}.` : `Not quite — that's the ${escapeHtml(q.species.name)}.`}
+            </p>
+            ${
+              q.species.idCues && q.species.idCues[0]
+                ? `<p class="quiz-feedback-cue"><strong>Key ID Cue:</strong> ${escapeHtml(q.species.idCues[0])}</p>`
+                : ''
+            }
+            <div class="quiz-feedback-actions">
+              <button type="button" id="quiz-next-btn" class="quiz-next-btn">Next Question →</button>
+              <button type="button" id="quiz-profile-btn" class="quiz-profile-btn" data-open-species="${q.species.id}">View Profile</button>
+            </div>
+          </div>
+        `
+            : ''
+        }
+      </div>
+    `;
+
+    // Fallback to main guide photo if alternate image fails to load
+    const photoEl = document.getElementById('quiz-photo');
+    if (photoEl && q.isAltPhoto) {
+      photoEl.addEventListener('error', () => {
+        photoEl.src = q.species.image;
+      }, { once: true });
+    }
+
+    quizView.querySelectorAll('[data-quiz-cat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        quizState.categoryFilter = btn.getAttribute('data-quiz-cat');
+        quizState.recentIds = [];
+        quizState.currentQuestion = buildQuizQuestion();
+        renderQuiz();
+      });
+    });
+
+    quizView.querySelectorAll('[data-quiz-option]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        handleQuizAnswer(btn.getAttribute('data-quiz-option'));
+      });
+    });
+
+    const nextBtn = document.getElementById('quiz-next-btn');
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        quizState.currentQuestion = buildQuizQuestion();
+        renderQuiz();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
+    const profileBtn = document.getElementById('quiz-profile-btn');
+    if (profileBtn) {
+      profileBtn.addEventListener('click', () => {
+        const spId = profileBtn.getAttribute('data-open-species');
+        closeQuiz(false);
+        openSpecies(spId);
+      });
+    }
+  }
+
   /* -------------------- Navigation & Views -------------------- */
   function setRegion(regionKey, pushHash = true) {
     if (!REGIONS[regionKey]) return;
@@ -700,6 +1068,13 @@
     state.selectedSpeciesId = null;
     pushedDetailState = false;
     applyRegionUI();
+    if (quizState.active) {
+      quizState.categoryFilter = 'all';
+      quizState.recentIds = [];
+      quizState.currentQuestion = buildQuizQuestion();
+      renderQuiz();
+      return;
+    }
     setCategory(state.category, pushHash);
   }
 
@@ -762,7 +1137,10 @@
       listScrollY = window.scrollY;
     }
 
-    state.category = sp.category;
+    if (state.category !== sp.category) {
+      state.category = sp.category;
+      state.filter = 'all';
+    }
     state.selectedSpeciesId = id;
 
     if (bottomNavEl) {
@@ -813,6 +1191,19 @@
 
   function syncFromHash() {
     const hash = window.location.hash.replace(/^#/, '');
+    if (hash === 'quiz') {
+      if (!quizState.active) {
+        openQuiz(false);
+      }
+      return;
+    }
+    if (quizState.active) {
+      const returningToList = !hash || hash === state.category;
+      exitQuizView(returningToList);
+      if (returningToList) {
+        return;
+      }
+    }
     if (hash.startsWith('species/')) {
       const id = hash.slice('species/'.length);
       if (findSpecies(id)) {
@@ -936,7 +1327,7 @@
 
   function initIosInstallBanner() {
     if (!iosInstallBanner) return;
-    const dismissed = localStorage.getItem(STORAGE_IOS_BANNER_DISMISSED) === 'true';
+    const dismissed = safeGetItem(STORAGE_IOS_BANNER_DISMISSED) === 'true';
     if (isIosSafariTab() && !dismissed) {
       iosInstallBanner.classList.remove('hidden');
     }
@@ -958,7 +1349,7 @@
     window.addEventListener('beforeinstallprompt', (event) => {
       event.preventDefault();
       deferredInstallPrompt = event;
-      const dismissed = localStorage.getItem(STORAGE_ANDROID_BANNER_DISMISSED) === 'true';
+      const dismissed = safeGetItem(STORAGE_ANDROID_BANNER_DISMISSED) === 'true';
       if (!isStandaloneMode() && !dismissed) {
         androidInstallBanner.classList.remove('hidden');
       }
@@ -1141,13 +1532,27 @@
     openSpecies(card.getAttribute('data-species-id'));
   });
 
+  if (quizBtn) {
+    quizBtn.addEventListener('click', () => {
+      if (quizState.active) {
+        closeQuiz(true);
+      } else {
+        openQuiz();
+      }
+    });
+  }
+
   backBtn.addEventListener('click', () => {
+    if (quizState.active) {
+      closeQuiz(true);
+      return;
+    }
     closeDetail();
   });
 
   contrastBtn.addEventListener('click', () => {
     state.sunMode = !state.sunMode;
-    localStorage.setItem(STORAGE_THEME, String(state.sunMode));
+    safeSetItem(STORAGE_THEME, String(state.sunMode));
     applyTheme();
     showToast(state.sunMode ? 'Sun Glare High-Contrast Mode ON' : 'Polar Navy Dark Mode ON');
   });
@@ -1155,8 +1560,14 @@
   window.addEventListener('popstate', syncFromHash);
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && state.selectedSpeciesId) {
-      closeDetail();
+    if (e.key === 'Escape') {
+      const popup = document.getElementById('spotted-popup');
+      if (popup && !popup.classList.contains('hidden')) return;
+      if (quizState.active) {
+        closeQuiz(true);
+      } else if (state.selectedSpeciesId) {
+        closeDetail();
+      }
     }
   });
 

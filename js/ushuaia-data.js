@@ -6,7 +6,7 @@ window.USHUAIA_CATEGORIES = {
     label: 'Birds',
     icon: '🦅',
     filters: [
-      { id: 'all', label: 'All (8)' },
+      { id: 'all', label: 'All (20)' },
       { id: 'spotted', label: '✓ Spotted' },
       { id: 'raptor', label: 'Raptors' },
       { id: 'forest', label: 'Lenga Forest' },
@@ -19,7 +19,7 @@ window.USHUAIA_CATEGORIES = {
     label: 'Mammals',
     icon: '🦊',
     filters: [
-      { id: 'all', label: 'All (4)' },
+      { id: 'all', label: 'All (5)' },
       { id: 'spotted', label: '✓ Spotted' },
       { id: 'national-park', label: 'National Park' },
       { id: 'waterways', label: 'Streams & Coast' }
@@ -196,7 +196,7 @@ window.USHUAIA_SPECIES = [
       'Males whistle softly while females give a low, rattling honk to keep in contact.',
       'Entirely vegetarian, grazing on coastal grasses, clover, and tender shoots.'
     ],
-    similar: ['ushuaia-black-browed-albatross']
+    similar: ['kelp-goose', 'fuegian-steamer-duck']
   },
   {
     id: 'ushuaia-black-browed-albatross',
@@ -283,7 +283,355 @@ window.USHUAIA_SPECIES = [
       'Also thrives all the way south on the Antarctic Peninsula — the only gull breeding on the Antarctic continent.',
       'Nicknamed "Gaviota Cocinera" (Cook Gull) in Argentina.'
     ],
-    similar: ['imperial-cormorant']
+    similar: ['imperial-cormorant', 'dolphin-gull']
+  },
+  {
+    id: 'fuegian-steamer-duck',
+    name: 'Fuegian Steamer Duck',
+    scientific: 'Tachyeres pteneres',
+    category: 'ushuaia-birds',
+    image: './images/fuegian-steamer-duck.jpg',
+    tagline: 'Huge flightless grey duck that paddles like a steamboat',
+    tags: ['beagle-channel', 'national-park'],
+    status: 'Least Concern',
+    tripFrequency: 'very-common',
+    size: '74–84 cm (29–33 in)',
+    weight: '3.6–6.2 kg (8–14 lb)',
+    habitat: 'Rocky coastal shores, kelp beds & sheltered bays of the Beagle Channel',
+    bestSpotted: 'Lapataia Bay, Bahía Encerrada, Ushuaia waterfront & Beagle Channel islets',
+    bestMonths: 'Year-round',
+    idCues: [
+      'Massive, barrel-chested blue-grey duck with a stubby, bright orange-yellow bill',
+      'White eye-ring and short, stubby wings — completely flightless!',
+      'When alarmed or chasing rivals, churns across the surface using wings and feet like paddlewheels',
+      'Frequently seen in territorial pairs loafing on rocky tide lines or diving in kelp beds'
+    ],
+    description: 'The heaviest duck in South America, the Fuegian Steamer Duck gets its name from its noisy, splashing "steamboat" dash across the water. Its powerful bill crushes mussels, crabs, and limpets along Tierra del Fuego’s rocky shores.',
+    facts: [
+      'Named by 19th-century sailors who thought its churning wing-paddling looked like an old side-wheel steamship.',
+      'Surprisingly feisty — males have bony knobs on their wings used to fight off territorial rivals.',
+      'Can dive for over a minute to pry shellfish off submerged rocks.'
+    ],
+    similar: ['crested-duck', 'kelp-goose']
+  },
+  {
+    id: 'chimango-caracara',
+    name: 'Chimango Caracara',
+    scientific: 'Daptrius chimango',
+    category: 'ushuaia-birds',
+    image: './images/chimango-caracara.jpg',
+    tagline: 'Ubiquitous brown Patagonian falcon of parks, beaches & town',
+    tags: ['raptor', 'national-park', 'beagle-channel'],
+    status: 'Least Concern',
+    tripFrequency: 'very-common',
+    size: '37–43 cm · Wingspan 80–99 cm',
+    weight: '280–360 g (10–13 oz)',
+    habitat: 'Town parks, beaches, roadsides, forest edges & open meadows',
+    bestSpotted: 'Everywhere in Ushuaia, Tierra del Fuego National Park picnic areas & waterfront',
+    bestMonths: 'Year-round',
+    idCues: [
+      'Noticeably smaller and more uniformly warm-brown than the larger, crested Southern Caracara',
+      'In flight, flashes conspicuous pale buff patches ("windows") near the dark wingtips and a pale rump',
+      'Yellowish-grey legs (pale blue-grey in juveniles) and a neat, slightly hooked pale bill',
+      'Bold, social, and vocal — gives a raspy, descending "cheee-ah" scream'
+    ],
+    description: 'The most abundant raptor in Tierra del Fuego, the Chimango Caracara is as comfortable strolling through downtown Ushuaia as it is patrolling wild beaches. Intelligent and opportunistic, it eats insects, worms, carrion, and scraps.',
+    facts: [
+      'Often follows tractors, hikers, and even cattle to snatch up disturbed insects.',
+      'Highly social compared to other raptors, sometimes roosting in flocks of dozens at dusk.',
+      'Frequently mobs much larger raptors like Andean Condors and hawks.'
+    ],
+    similar: ['southern-caracara', 'andean-condor']
+  },
+  {
+    id: 'black-faced-ibis',
+    name: 'Black-faced Ibis (Bandurria)',
+    scientific: 'Theristicus melanopis',
+    category: 'ushuaia-birds',
+    image: './images/black-faced-ibis.jpg',
+    tagline: 'Loud honking ibis with curved bill & warm buff-orange neck',
+    tags: ['national-park', 'beagle-channel'],
+    status: 'Least Concern',
+    tripFrequency: 'very-common',
+    size: '71–76 cm (28–30 in)',
+    weight: '1.2–1.5 kg (2.6–3.3 lb)',
+    habitat: 'Wet meadows, lawns, pastures, peat bogs & coastal flats',
+    bestSpotted: 'Ushuaia lawns & golf course, Bahía Encerrada & Tierra del Fuego National Park meadows',
+    bestMonths: 'Oct–Apr (most migrate north in winter)',
+    idCues: [
+      'Long, downward-curved dark bill and bare black facial skin around red eyes',
+      'Warm golden-buff head and neck contrasting with silvery-grey wings and a black belly',
+      'Bright pink-red legs and a loud, unmistakable metallic "krak-krak!" honk in flight',
+      'Walks steadily in loose flocks probing damp soil and grass for worms and grubs'
+    ],
+    description: 'Known across Patagonia as the Bandurria, the Black-faced Ibis is one of the defining sounds of an Ushuaia spring and summer. Noisy flocks wheel overhead at dawn and dusk before descending onto damp meadows and town lawns.',
+    facts: [
+      'Its booming, trumpet-like call can be heard long before the flock appears overhead.',
+      'Probes deep into soft Patagonian soil with its curved bill to feel for earthworms and beetle larvae.',
+      'Often nests in small colonies on rocky cliffs or tall lenga trees.'
+    ],
+    similar: ['upland-goose']
+  },
+  {
+    id: 'kelp-goose',
+    name: 'Kelp Goose',
+    scientific: 'Chloephaga hybrida',
+    category: 'ushuaia-birds',
+    image: './images/kelp-goose.jpg',
+    tagline: 'Pure snow-white male & dark barred female on rocky kelp shores',
+    tags: ['beagle-channel', 'national-park'],
+    status: 'Least Concern',
+    tripFrequency: 'common',
+    size: '55–65 cm (22–26 in)',
+    weight: '2.0–2.6 kg (4.4–5.7 lb)',
+    habitat: 'Rocky marine coastlines & intertidal kelp beds',
+    bestSpotted: 'Rocky Beagle Channel beaches, Lapataia Bay & Senda Costera trail',
+    bestMonths: 'Year-round',
+    idCues: [
+      'Adult males are completely snow-white with a black bill and bright yellow legs (unlike Upland Goose males, which have barred flanks and black legs)',
+      'Females are dark chocolate-brown with bold white barring on the belly, a white eye-ring, and bright yellow legs',
+      'Almost strictly coastal — found right on wet intertidal rocks rather than grassy meadows',
+      'Typically seen in quiet pairs grazing directly on green sea lettuce and kelp'
+    ],
+    description: 'A specialist of Tierra del Fuego’s wave-washed rocky shores, the Kelp Goose is easy to tell from the Upland Goose once you spot the male’s pure-white plumage and bright yellow legs. Pairs stay closely bonded along the tide line.',
+    facts: [
+      'Feeds almost exclusively on marine algae — especially sea lettuce (Ulva) exposed at low tide.',
+      'The female’s dark barred plumage camouflages her perfectly among dark volcanic shore rocks while nesting.',
+      'Males act as bright white decoys, standing conspicuously nearby to draw predators away from the nest.'
+    ],
+    similar: ['upland-goose', 'fuegian-steamer-duck']
+  },
+  {
+    id: 'rock-shag',
+    name: 'Rock Shag (Magellanic Cormorant)',
+    scientific: 'Leucocarbo magellanicus',
+    category: 'ushuaia-birds',
+    image: './images/rock-shag.jpg',
+    tagline: 'Black-necked Beagle Channel cormorant with bright red eye-ring',
+    tags: ['beagle-channel'],
+    status: 'Least Concern',
+    tripFrequency: 'very-common',
+    size: '66–71 cm (26–28 in)',
+    weight: '1.4–1.8 kg (3–4 lb)',
+    habitat: 'Steep rocky cliffs, kelp forests & coastal Beagle Channel waters',
+    bestSpotted: 'Isla de los Pájaros, Les Éclaireurs Lighthouse islets & Beagle Channel boat tours',
+    bestMonths: 'Year-round',
+    idCues: [
+      'Entire head, neck, and throat are glossy black (unlike the Imperial Cormorant, which has a white throat and cheeks)',
+      'Bright red bare facial skin around the eye (vs. Imperial Cormorant’s blue eye-ring)',
+      'Crisp white belly and lower breast with a small white cheek spot in breeding plumage',
+      'Frequently dives right inside giant kelp beds along steep rocky cliffs'
+    ],
+    description: 'Seen on virtually every Beagle Channel boat excursion right alongside Imperial Cormorants, the Rock Shag is easily distinguished by its all-black neck and vivid red facial skin. It nests on steeper cliff ledges than its cousin.',
+    facts: [
+      'Known locally as "Cormorán de Cuello Negro" (Black-necked Cormorant).',
+      'Specializes in hunting small fish and crustaceans hidden inside dense Macrocystis kelp forests.',
+      'Often seen drying its wings on rocky outcrops after long underwater foraging sessions.'
+    ],
+    similar: ['imperial-cormorant', 'ushuaia-kelp-gull']
+  },
+  {
+    id: 'dolphin-gull',
+    name: 'Dolphin Gull',
+    scientific: 'Leucophaeus scoresbii',
+    category: 'ushuaia-birds',
+    image: './images/dolphin-gull.jpg',
+    tagline: 'Striking pearl-grey gull with bright crimson bill & red legs',
+    tags: ['beagle-channel', 'national-park'],
+    status: 'Least Concern',
+    tripFrequency: 'common',
+    size: '40–46 cm (16–18 in)',
+    weight: '450–550 g (16–19 oz)',
+    habitat: 'Harbors, rocky shores, sea lion & cormorant colonies',
+    bestSpotted: 'Ushuaia port, Bahía Encerrada, Isla de los Lobos & Beagle Channel beaches',
+    bestMonths: 'Year-round',
+    idCues: [
+      'Compact, dove-grey gull with a darker slate-grey back and bright white eye-ring',
+      'Unmistakable thick, bright crimson-red bill and matching red legs',
+      'Noticeably smaller than the Kelp Gull, with a rounder head and shorter bill',
+      'Often hangs around sea lion and cormorant colonies scavenging scraps and eggs'
+    ],
+    description: 'One of the most photogenic gulls in the Southern Hemisphere, the Dolphin Gull stands out immediately at Ushuaia’s waterfront with its soft pearl-grey plumage and vivid lipstick-red bill and legs.',
+    facts: [
+      'Called "Gaviota Austral" (Austral Gull) in Argentina.',
+      'Opportunistic scavenger that frequently waits near South American Sea Lion colonies for leftovers.',
+      'Restricted entirely to the cold southern tip of South America and the Falkland Islands.'
+    ],
+    similar: ['ushuaia-kelp-gull', 'south-american-tern']
+  },
+  {
+    id: 'austral-thrush',
+    name: 'Austral Thrush (Zorzal Patagónico)',
+    scientific: 'Turdus falcklandii',
+    category: 'ushuaia-birds',
+    image: './images/austral-thrush.jpg',
+    tagline: 'Classic yellow-billed Patagonian songbird of trails & town parks',
+    tags: ['forest', 'national-park'],
+    status: 'Least Concern',
+    tripFrequency: 'very-common',
+    size: '25–26 cm (10 in)',
+    weight: '85–100 g (3–3.5 oz)',
+    habitat: 'Lenga forests, town gardens, parks & shrubby coastal trails',
+    bestSpotted: 'Every trail in Tierra del Fuego National Park, Martial Glacier & Ushuaia gardens',
+    bestMonths: 'Year-round',
+    idCues: [
+      'Robin-sized songbird with a dark charcoal-black head and a bright golden-yellow bill',
+      'Olive-brown back, pale streaked throat, and warm buff-grey belly',
+      'Bright yellow-orange legs — hops briskly along trails and pauses with head cocked to listen for worms',
+      'Rich, melodious whistling song heard throughout lenga forests at dawn'
+    ],
+    description: 'The Patagonian counterpart to the American Robin or European Blackbird, the Austral Thrush is one of the first birds visitors notice in Ushuaia. Confident and melodic, it hops across lawns and forest paths hunting earthworms and calafate berries.',
+    facts: [
+      'A key seed disperser for native Patagonian berries like calafate and chaura.',
+      'Builds neat cup-shaped nests lined with moss and mud in bushes, trees, and even porch eaves.',
+      'Remarkably hardy — stays in Tierra del Fuego year-round, foraging along snow-free streams in winter.'
+    ],
+    similar: ['thorn-tailed-rayadito', 'magellanic-woodpecker']
+  },
+  {
+    id: 'magellanic-oystercatcher',
+    name: 'Magellanic Oystercatcher',
+    scientific: 'Haematopus leucopodus',
+    category: 'ushuaia-birds',
+    image: './images/magellanic-oystercatcher.jpg',
+    tagline: 'Bold black-and-white shorebird with bright orange-red bill',
+    tags: ['beagle-channel', 'national-park'],
+    status: 'Least Concern',
+    tripFrequency: 'common',
+    size: '42–46 cm (16.5–18 in)',
+    weight: '580–700 g (20–25 oz)',
+    habitat: 'Pebble beaches, mudflats, estuaries & coastal meadows',
+    bestSpotted: 'Bahía Encerrada, Lapataia Bay, Ensenada Zaratiegui & Ushuaia shoreline',
+    bestMonths: 'Oct–Apr (breeding pairs along beaches Nov–Jan)',
+    idCues: [
+      'Crisp jet-black head, neck, and back contrasting sharply with a pure white belly',
+      'Long, blade-like bright orange-red bill, vivid yellow eye, and pale pink legs',
+      'In flight, reveals a broad white stripe across the black wings',
+      'Announces itself with loud, ringing "pi-pi-pi!" piping calls along the shore'
+    ],
+    description: 'A lively, unmistakable shorebird of Tierra del Fuego’s pebble beaches and estuaries, the Magellanic Oystercatcher uses its chisel-like orange bill to pry open mussels and probe mudflats for marine worms.',
+    facts: [
+      'Despite its name, it eats mostly mussels, limpets, crabs, and polychaete worms rather than oysters.',
+      'Parents fiercely defend their shallow pebble-scrape nests, performing broken-wing displays to lure predators away.',
+      'Easily distinguished from the darker Blackish Oystercatcher by its snow-white belly.'
+    ],
+    similar: ['dolphin-gull', 'kelp-goose']
+  },
+  {
+    id: 'thorn-tailed-rayadito',
+    name: 'Thorn-tailed Rayadito',
+    scientific: 'Aphrastura spinicauda',
+    category: 'ushuaia-birds',
+    image: './images/thorn-tailed-rayadito.jpg',
+    tagline: 'Tiny, bold striped lenga-forest bird that approaches hikers',
+    tags: ['forest', 'national-park'],
+    status: 'Least Concern',
+    tripFrequency: 'very-common',
+    size: '13–14 cm (5–5.5 in)',
+    weight: '10–13 g (0.4 oz)',
+    habitat: 'Nothofagus (lenga, ñire & coihue) forests and woodland edges',
+    bestSpotted: 'Tierra del Fuego National Park forest trails, Laguna Esmeralda & Martial Glacier',
+    bestMonths: 'Year-round',
+    idCues: [
+      'Tiny, hyperactive forest bird with bold black-and-ochre stripes on its head and wings',
+      'Crisp white belly and a long, spiky tail with bare needle-like feather shafts at the tips',
+      'Constantly flits through mossy branches giving a dry, metallic trilling "trrrt-trrrt!"',
+      'Famously curious — often hops within arm’s reach to inspect passing hikers'
+    ],
+    description: 'A charming sprite of the sub-Antarctic beech forest, the Thorn-tailed Rayadito is almost guaranteed on any woodland walk near Ushuaia. Acrobatic and fearless, small family bands scramble along bark and moss gleaning tiny insects.',
+    facts: [
+      'Its stiff, spiny tail feathers act like a tripod prop as it climbs vertical tree trunks.',
+      'Often travels in mixed foraging flocks alongside Austral Parakeets and Magellanic Woodpeckers.',
+      'Nests behind loose bark or inside tiny cavities in mature lenga trees.'
+    ],
+    similar: ['austral-thrush', 'magellanic-woodpecker']
+  },
+  {
+    id: 'ushuaia-southern-giant-petrel',
+    name: 'Southern Giant Petrel',
+    scientific: 'Macronectes giganteus',
+    category: 'ushuaia-birds',
+    image: './images/southern-giant-petrel.jpg',
+    tagline: 'Heavy-billed Beagle Channel scavenger with 2-meter wingspan',
+    tags: ['beagle-channel'],
+    status: 'Least Concern',
+    tripFrequency: 'common',
+    size: '86–99 cm · Wingspan 1.8–2.1 m',
+    weight: '3.8–5.0 kg (8.4–11 lb)',
+    habitat: 'Beagle Channel, harbors & open Southern Ocean waters',
+    bestSpotted: 'Gliding low over the Beagle Channel, near Isla de los Lobos & behind excursion boats',
+    bestMonths: 'Year-round',
+    idCues: [
+      'Huge, heavy-bodied seabird with a massive pale horn-colored bill topped by a prominent breathing tube',
+      'Most individuals are mottled dark brown with a paler head; rare "white morph" birds are snow-white with dark speckles',
+      'Hunchbacked silhouette in flight with stiffer, heavier wingbeats than an albatross',
+      'Often patrols sea lion and penguin colonies searching for carrion'
+    ],
+    description: 'Nicknamed the "Vulture of the Southern Ocean," the Southern Giant Petrel is a regular, impressive sight gliding just above the waves of the Beagle Channel, often shadowing boats or patrolling sea lion islets.',
+    facts: [
+      'Its large tubular nostrils on top of the bill give it a keen sense of smell and excrete excess seawater salt.',
+      'Unlike most albatrosses, Giant Petrels have strong legs that let them walk easily on land.',
+      'Also a staple wildlife sighting further south across the Drake Passage and Antarctic Peninsula.'
+    ],
+    similar: ['ushuaia-black-browed-albatross', 'andean-condor']
+  },
+  {
+    id: 'crested-duck',
+    name: 'Crested Duck',
+    scientific: 'Lophonetta specularioides',
+    category: 'ushuaia-birds',
+    image: './images/crested-duck.jpg',
+    tagline: 'Mottled brown duck with shaggy nape crest & bright red eye',
+    tags: ['beagle-channel', 'national-park'],
+    status: 'Least Concern',
+    tripFrequency: 'very-common',
+    size: '51–61 cm (20–24 in)',
+    weight: '0.9–1.2 kg (2–2.6 lb)',
+    habitat: 'Coastal lagoons, estuaries, sheltered bays & freshwater lakes',
+    bestSpotted: 'Bahía Encerrada, Lapataia Bay, Lago Roca (Acigami) & Ushuaia coast',
+    bestMonths: 'Year-round',
+    idCues: [
+      'Mottled greyish-brown plumage with a dark mask around a striking bright red-orange eye',
+      'Distinctive shaggy, wispy crest trailing from the back of the head and a pointed tail',
+      'Flashes a glossy purple-bronze wing patch (speculum) with a white trailing edge in flight',
+      'Frequently seen in pairs dabbling in shallow water right along Ushuaia’s urban waterfront'
+    ],
+    description: 'One of the easiest waterfowl to spot right in Ushuaia — especially at the Bahía Encerrada nature reserve — the Crested Duck is a sleek, territorial dabbling duck that thrives in both saltwater bays and glacial lakes.',
+    facts: [
+      'Called "Pato Crestón" in Argentina.',
+      'Pairs are fiercely territorial and will aggressively chase away other ducks from their feeding patch.',
+      'Unlike the flightless Fuegian Steamer Duck, Crested Ducks are strong, agile fliers.'
+    ],
+    similar: ['fuegian-steamer-duck', 'upland-goose']
+  },
+  {
+    id: 'south-american-tern',
+    name: 'South American Tern',
+    scientific: 'Sterna hirundinacea',
+    category: 'ushuaia-birds',
+    image: './images/south-american-tern.jpg',
+    tagline: 'Graceful diving seabird with black cap & bright red bill',
+    tags: ['beagle-channel'],
+    status: 'Least Concern',
+    tripFrequency: 'common',
+    size: '41–44 cm (16–17 in)',
+    weight: '170–200 g (6–7 oz)',
+    habitat: 'Beagle Channel waters, rocky islets & coastal harbors',
+    bestSpotted: 'Isla de los Pájaros, Les Éclaireurs Lighthouse & Beagle Channel boat excursions',
+    bestMonths: 'Oct–Mar (summer breeding colonies on Beagle Channel islets)',
+    idCues: [
+      'Sleek pearl-grey wings, snow-white body, deeply forked swallow-like tail, and jet-black crown cap',
+      'Long, sharply pointed bright crimson-red bill and matching red legs in breeding season',
+      'Hovers gracefully over the water before plunge-diving headfirst for small fish',
+      'Noisy, buoyant flight with sharp, raspy "kree-arr!" calls around nesting islets'
+    ],
+    description: 'Returning every austral spring to nest in bustling colonies on the rocky islets of the Beagle Channel, the South American Tern brings acrobatic aerial energy to Ushuaia’s waterfront and boat tours.',
+    facts: [
+      'Closely related to the Antarctic Tern, which replaces it further south on the Antarctic Peninsula.',
+      'During courtship, males bring small silvery fish to females as aerial gifts.',
+      'Colonies fiercely dive-bomb intruding skuas and gulls to protect their chicks.'
+    ],
+    similar: ['dolphin-gull', 'ushuaia-kelp-gull']
   },
 
   /* ===================== USHUAIA LAND MAMMALS ===================== */
@@ -403,6 +751,35 @@ window.USHUAIA_SPECIES = [
     ],
     similar: ['north-american-beaver']
   },
+  {
+    id: 'european-rabbit',
+    name: 'European Rabbit',
+    scientific: 'Oryctolagus cuniculus',
+    category: 'ushuaia-mammals',
+    image: './images/european-rabbit.jpg',
+    tagline: 'Introduced wild rabbit abundant in National Park meadows',
+    tags: ['national-park'],
+    status: 'Introduced',
+    tripFrequency: 'very-common',
+    size: '35–45 cm (14–18 in)',
+    weight: '1.2–2.2 kg (2.6–4.8 lb)',
+    habitat: 'Coastal meadows, forest edges, roadsides & open clearings',
+    bestSpotted: 'Tierra del Fuego National Park (Lapataia Bay, Laguna Negra & picnic meadows)',
+    bestMonths: 'Year-round (most active early morning and late afternoon)',
+    idCues: [
+      'Compact greyish-brown wild rabbit with long ears (shorter than a hare’s) and a fluffy white-underside tail',
+      'Often seen grazing calmly in small groups on open grassy clearings, then bolting into burrows',
+      'Leaves distinctive networks of warren burrows in sandy coastal banks',
+      'Much smaller and rounder than the European Hare found on mainland Patagonia'
+    ],
+    description: 'Introduced to Tierra del Fuego in the late 19th and mid-20th centuries, European Rabbits are now one of the most frequently spotted land mammals in Tierra del Fuego National Park, where they also serve as a major food source for Culpeo foxes and raptors.',
+    facts: [
+      'Their population boom in the 1950s led to the controversial introduction of South American Gray Foxes to the island.',
+      'Unlike hares, European Rabbits dig extensive underground warrens and are born blind and furless.',
+      'Despite being non-native, they are an everyday sight along the grassy trails of Lapataia Bay.'
+    ],
+    similar: ['fuegian-red-fox', 'north-american-beaver']
+  },
 
   /* ===================== USHUAIA PENGUINS (ISLA MARTILLO) ===================== */
   {
@@ -447,7 +824,7 @@ window.USHUAIA_SPECIES = [
     size: '75–90 cm (30–35 in)',
     weight: '4.5–8.5 kg (10–19 lb)',
     habitat: 'Open pebble beaches of Isla Martillo in the Beagle Channel',
-    bestSpotted: 'Isla Martillo — the only Gentoo Penguin breeding colony in South America!',
+    bestSpotted: 'Isla Martillo — the only Gentoo Penguin breeding colony in continental South America (outside the Falklands & sub-Antarctic islands)',
     bestMonths: 'Year-round (nesting peak Nov–Feb)',
     idCues: [
       'Distinctive bright white bonnet-like stripe running across the top of the head from eye to eye',
@@ -455,7 +832,7 @@ window.USHUAIA_SPECIES = [
       'Noticeably taller and plumper than the neighboring Magellanic Penguins',
       'Long, stiff brush-like tail that sweeps side-to-side as it waddles'
     ],
-    description: 'Isla Martillo hosts a small, famous breeding colony of Gentoo Penguins — the only one on the South American continent. They nest right alongside Magellanic Penguins in open pebble nests.',
+    description: 'Isla Martillo hosts a small, famous breeding colony of Gentoo Penguins — the only one in continental South America outside the Falklands and sub-Antarctic islands. They nest right alongside Magellanic Penguins in open pebble nests.',
     facts: [
       'Fastest underwater swimming bird on Earth, reaching speeds up to 36 km/h (22 mph).',
       'Unlike burrow-digging Magellanics, Gentoos build neat circular nests out of smooth pebbles.',
@@ -555,7 +932,7 @@ window.USHUAIA_SPECIES = [
   {
     id: 'peales-dolphin',
     name: "Peale's Dolphin",
-    scientific: 'Lagenorhynchus australis',
+    scientific: 'Sagmatias australis',
     category: 'ushuaia-marine',
     image: './images/peales-dolphin.jpg',
     tagline: 'Acrobatic bow-riding dolphin of the Beagle Channel',
@@ -619,7 +996,7 @@ window.USHUAIA_SPECIES = [
     tagline: 'Frequent summer visitor to the Beagle Channel with huge flukes',
     tags: ['beagle-channel', 'whales'],
     status: 'Least Concern',
-    tripFrequency: 'common',
+    tripFrequency: 'uncommon',
     size: '13–16 m (43–52 ft)',
     weight: '25–40 metric tons',
     habitat: 'Deep channels, fjords & krill/sardine-rich Beagle Channel waters',
