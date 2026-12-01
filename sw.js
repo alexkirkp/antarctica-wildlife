@@ -1,7 +1,7 @@
 /* Antarctica Wildlife Field Guide — Android & iOS Offline-First Service Worker */
 
 const CACHE_PREFIX = 'antarctica-wildlife-';
-const CACHE_NAME = 'antarctica-wildlife-v17';
+const CACHE_NAME = 'antarctica-wildlife-v18';
 
 const CORE_ASSETS = [
   './',
