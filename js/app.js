@@ -134,10 +134,11 @@
     if (state.spotted[id]) {
       delete state.spotted[id];
       showToast(`Removed ${species.name} (-${pts} pts)`);
+      showSpottedPopup('./images/20261201_015100.jpg', 'Species unmarked');
     } else {
       state.spotted[id] = new Date().toISOString();
       showToast(`Spotted: ${species.name}! +${pts} pts`);
-      showSpottedPopup();
+      showSpottedPopup('./images/20261201_015041.jpg', 'New species spotted!');
     }
     saveSpotted();
     updateCounts(true);
@@ -150,9 +151,14 @@
   }
 
   /* TEMPORARY JOKE POPUP */
-  function showSpottedPopup() {
+  function showSpottedPopup(imageSrc = './images/20261201_015041.jpg', altText = 'New species spotted!') {
     const popup = document.getElementById('spotted-popup');
     if (!popup) return;
+    const img = popup.querySelector('.spotted-popup-img');
+    if (img) {
+      img.src = imageSrc;
+      img.alt = altText;
+    }
     popup.classList.remove('hidden');
 
     const close = () => {
@@ -1413,7 +1419,21 @@
       }
     });
 
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let isReloadingForUpdate = false;
+
+    function checkForSwUpdate() {
+      if (swRegistration && navigator.onLine) {
+        swRegistration.update().catch(() => {});
+      }
+    }
+
     navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (hadController && !isReloadingForUpdate) {
+        isReloadingForUpdate = true;
+        window.location.reload();
+        return;
+      }
       sendVerifyAndRepair(navigator.onLine);
     });
 
@@ -1434,6 +1454,7 @@
 
     // If the user comes back online with an incomplete cache, auto-repair it
     window.addEventListener('online', () => {
+      checkForSwUpdate();
       if (!cacheStatus.complete) {
         sendVerifyAndRepair(true);
       }
@@ -1442,6 +1463,7 @@
     // Mobile browsers suspend backgrounded tabs/PWAs mid-download; resume automatically on foreground
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
+        checkForSwUpdate();
         sendVerifyAndRepair(!cacheStatus.complete && navigator.onLine);
       } else {
         releaseWakeLock();
@@ -1450,6 +1472,7 @@
 
     window.addEventListener('pageshow', (event) => {
       if (event.persisted) {
+        checkForSwUpdate();
         sendVerifyAndRepair(!cacheStatus.complete && navigator.onLine);
       }
     });

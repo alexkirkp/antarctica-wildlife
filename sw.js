@@ -1,7 +1,7 @@
 /* Antarctica Wildlife Field Guide — Android & iOS Offline-First Service Worker */
 
 const CACHE_PREFIX = 'antarctica-wildlife-';
-const CACHE_NAME = 'antarctica-wildlife-v15';
+const CACHE_NAME = 'antarctica-wildlife-v16';
 
 const CORE_ASSETS = [
   './',
@@ -14,7 +14,8 @@ const CORE_ASSETS = [
   './js/app.js',
   './images/icon-192.png',
   './images/icon-512.png',
-  './images/20261201_015041.jpg'
+  './images/20261201_015041.jpg',
+  './images/20261201_015100.jpg'
 ];
 
 const IMAGE_ASSETS = [
@@ -216,6 +217,7 @@ const QUIZ_IMAGE_ASSETS = [
 const ALL_ASSETS = [...CORE_ASSETS, ...IMAGE_ASSETS, ...QUIZ_IMAGE_ASSETS];
 const BATCH_SIZE = 4;
 const FETCH_TIMEOUT_MS = 15000;
+const NETWORK_FIRST_TIMEOUT_MS = 2500;
 const MAX_RETRIES = 1;
 
 let isRepairing = false;
@@ -425,47 +427,74 @@ self.addEventListener('message', (event) => {
   }
 });
 
+function isCoreCodeAsset(pathname) {
+  const lower = pathname.toLowerCase();
+  return (
+    lower.endsWith('/') ||
+    lower.endsWith('.html') ||
+    lower.endsWith('.css') ||
+    lower.endsWith('.js') ||
+    lower.endsWith('/manifest.json')
+  );
+}
+
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Navigation requests (launching the PWA / reloading index.html)
+  // Navigation requests (launching the PWA / reloading index.html) — network-first with fast offline fallback
   if (event.request.mode === 'navigate') {
     event.respondWith(
       (async () => {
         const cache = await caches.open(CACHE_NAME);
-        const cached =
-          (await cache.match(event.request, { ignoreSearch: true, ignoreVary: true })) ||
-          (await cache.match('./index.html', { ignoreVary: true })) ||
-          (await cache.match('./', { ignoreVary: true }));
-
-        if (cached) {
-          return cached;
-        }
-
         try {
-          const networkResponse = await fetch(event.request);
+          const networkResponse = await fetchWithTimeout(event.request.url, NETWORK_FIRST_TIMEOUT_MS);
           if (isValidResponseForUrl('./index.html', networkResponse)) {
             const clean = await cleanResponse(networkResponse.clone());
             await cache.put('./index.html', clean);
             return await cleanResponse(networkResponse);
           }
-          return networkResponse;
         } catch {
-          return (
-            (await cache.match('./index.html', { ignoreVary: true })) ||
-            (await cache.match('./', { ignoreVary: true })) ||
-            Response.error()
-          );
+          // Offline or slow connection — fall back to cached app shell
         }
+
+        return (
+          (await cache.match(event.request, { ignoreSearch: true, ignoreVary: true })) ||
+          (await cache.match('./index.html', { ignoreVary: true })) ||
+          (await cache.match('./', { ignoreVary: true })) ||
+          Response.error()
+        );
       })()
     );
     return;
   }
 
-  // Static assets (CSS, JS, images, manifest) — cache-first
+  // Core code assets (CSS, JS, manifest) — network-first with fast offline fallback
+  if (isCoreCodeAsset(url.pathname)) {
+    event.respondWith(
+      (async () => {
+        const cache = await caches.open(CACHE_NAME);
+        try {
+          const networkResponse = await fetchWithTimeout(event.request.url, NETWORK_FIRST_TIMEOUT_MS);
+          if (isValidResponseForUrl(url.pathname, networkResponse)) {
+            const clean = await cleanResponse(networkResponse.clone());
+            await cache.put(event.request, clean);
+            return await cleanResponse(networkResponse);
+          }
+        } catch {
+          // Offline or slow connection — fall back to cache
+        }
+
+        const cached = await cache.match(event.request, { ignoreSearch: true, ignoreVary: true });
+        return cached || Response.error();
+      })()
+    );
+    return;
+  }
+
+  // Images & other static assets — cache-first
   event.respondWith(
     (async () => {
       const cache = await caches.open(CACHE_NAME);
