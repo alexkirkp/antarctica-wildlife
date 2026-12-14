@@ -6,7 +6,7 @@ window.USHUAIA_CATEGORIES = {
     label: 'Birds',
     icon: '🦅',
     filters: [
-      { id: 'all', label: 'All (20)' },
+      { id: 'all', label: 'All (21)' },
       { id: 'spotted', label: '✓ Spotted' },
       { id: 'raptor', label: 'Raptors' },
       { id: 'forest', label: 'Lenga Forest' },
@@ -632,6 +632,35 @@ window.USHUAIA_SPECIES = [
       'Colonies fiercely dive-bomb intruding skuas and gulls to protect their chicks.'
     ],
     similar: ['dolphin-gull', 'ushuaia-kelp-gull']
+  },
+  {
+    id: 'southern-lapwing',
+    name: 'Southern Lapwing',
+    scientific: 'Vanellus chilensis',
+    category: 'ushuaia-birds',
+    image: './images/southern-lapwing.jpg',
+    tagline: 'Vocal crested plover with crimson eyes, black bib & pink legs',
+    tags: ['national-park', 'beagle-channel'],
+    status: 'Least Concern',
+    tripFrequency: 'very-common',
+    size: '32–38 cm (13–15 in)',
+    weight: '280–425 g (10–15 oz)',
+    habitat: 'Open grasslands, coastal mudflats, riverbanks, meadows & town parks',
+    bestSpotted: 'Bahía Encerrada, Tierra del Fuego National Park meadows, Estancia Harberton & grassy shorelines',
+    bestMonths: 'Year-round (most abundant & loudly territorial Oct–Mar)',
+    idCues: [
+      'Unmistakable long, slender black crest feathers trailing from the back of a pale grey head',
+      'Bold black forehead, throat stripe, and broad black breast shield contrasting with a crisp white belly',
+      'Striking ruby-red eyes, pinkish-red bill with a black tip, and long reddish-pink legs',
+      'In flight, flashes dramatic broad black-and-white wing bars and gives loud, metallic "tero-tero-tero!" alarm calls'
+    ],
+    description: 'Known across Argentina as the "Tero" (and in Chile as "Queltehue"), the Southern Lapwing is one of Patagonia’s most charismatic and unmistakable shorebirds. Fearless sentinels of open meadows and shorelines, they announce every passing hiker or fox with raucous cries.',
+    facts: [
+      'Armed with sharp, bony reddish wing spurs at the bend of each wing, which they use to dive-bomb and ward off predators from their ground nests.',
+      'Often performs clever "broken-wing" distraction displays — or sits on an empty patch of grass — to lure intruders away from its real eggs.',
+      'The national bird of Uruguay and a beloved symbol of the South American pampas and Patagonia.'
+    ],
+    similar: ['magellanic-oystercatcher', 'black-faced-ibis']
   },
 
   /* ===================== USHUAIA LAND MAMMALS ===================== */

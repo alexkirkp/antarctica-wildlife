@@ -98,6 +98,18 @@
   let pushedDetailState = false;
   let pushedQuizState = false;
 
+  if ('scrollRestoration' in history) {
+    history.scrollRestoration = 'manual';
+  }
+
+  function restoreListScroll() {
+    const targetY = listScrollY;
+    window.scrollTo({ top: targetY, behavior: 'instant' });
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: targetY, behavior: 'instant' });
+    });
+  }
+
   const SUN_ICON_SVG =
     '<circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2.2"/>' +
     '<path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>';
@@ -122,21 +134,47 @@
     }
   }
 
+  function getLinkedSpeciesIds(id) {
+    const species = findSpecies(id);
+    if (!species || !species.scientific) return [id];
+    const allSpecies = [
+      ...(window.ANTARCTICA_SPECIES || []),
+      ...(window.USHUAIA_SPECIES || [])
+    ];
+    const linked = allSpecies
+      .filter((s) => s.scientific === species.scientific)
+      .map((s) => s.id);
+    return linked.length ? linked : [id];
+  }
+
+  function getSpottedTimestamp(id) {
+    for (const linkedId of getLinkedSpeciesIds(id)) {
+      if (state.spotted[linkedId]) return state.spotted[linkedId];
+    }
+    return null;
+  }
+
   function isSpotted(id) {
-    return Boolean(state.spotted[id]);
+    return Boolean(getSpottedTimestamp(id));
   }
 
   function toggleSpotted(id) {
     const species = findSpecies(id);
     if (!species) return;
     const pts = getSpeciesPoints(species);
+    const linkedIds = getLinkedSpeciesIds(id);
 
-    if (state.spotted[id]) {
-      delete state.spotted[id];
+    if (isSpotted(id)) {
+      linkedIds.forEach((linkedId) => {
+        delete state.spotted[linkedId];
+      });
       showToast(`Removed ${species.name} (-${pts} pts)`);
       showSpottedPopup('./images/20261201_015100.jpg', 'Species unmarked');
     } else {
-      state.spotted[id] = new Date().toISOString();
+      const now = new Date().toISOString();
+      linkedIds.forEach((linkedId) => {
+        state.spotted[linkedId] = now;
+      });
       showToast(`Spotted: ${species.name}! +${pts} pts`);
       showSpottedPopup('./images/20261201_015041.jpg', 'New species spotted!');
     }
@@ -589,7 +627,7 @@
     if (!sp) return;
 
     const spotted = isSpotted(sp.id);
-    const spottedTime = spotted ? formatTimestamp(state.spotted[sp.id]) : '';
+    const spottedTime = spotted ? formatTimestamp(getSpottedTimestamp(sp.id)) : '';
 
     // Prev / Next within same category
     const catList = getCategorySpecies(sp.category);
@@ -863,13 +901,13 @@
     quizView.classList.remove('hidden');
     if (bottomNavEl) bottomNavEl.classList.add('hidden');
 
-    renderQuiz();
-    window.scrollTo({ top: 0, behavior: 'instant' });
-
     if (pushHash) {
       pushedQuizState = true;
       history.pushState({ quiz: true }, '', '#quiz');
     }
+
+    renderQuiz();
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
   function exitQuizView(restoreScroll = true) {
@@ -886,7 +924,7 @@
     brandHeader.classList.remove('hidden');
     listView.classList.remove('hidden');
     if (restoreScroll) {
-      window.scrollTo({ top: listScrollY, behavior: 'instant' });
+      restoreListScroll();
     }
   }
 
@@ -1163,13 +1201,13 @@
     listView.classList.add('hidden');
     detailView.classList.remove('hidden');
 
-    renderDetail(id);
-    window.scrollTo({ top: 0, behavior: 'instant' });
-
     if (pushHash) {
       pushedDetailState = true;
       history.pushState({ speciesId: id }, '', `#species/${id}`);
     }
+
+    renderDetail(id);
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
   function exitDetailView(restoreScroll = true) {
@@ -1182,7 +1220,7 @@
     renderFilters();
     renderSpeciesGrid();
     if (restoreScroll) {
-      window.scrollTo({ top: listScrollY, behavior: 'instant' });
+      restoreListScroll();
     }
   }
 

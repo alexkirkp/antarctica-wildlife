@@ -39,7 +39,7 @@ window.ANTARCTICA_CATEGORIES = {
     id: 'whales',
     label: 'Whales',
     filters: [
-      { id: 'all', label: 'All (7)' },
+      { id: 'all', label: 'All (8)' },
       { id: 'fluke-chart', label: '🐋 Fluke ID Chart' },
       { id: 'spotted', label: '✓ Spotted' },
       { id: 'flukes', label: 'Shows Tail Fluke' },
@@ -224,35 +224,6 @@ window.ANTARCTICA_SPECIES = [
       'They consume more marine krill each year than any other seabird species on the planet.'
     ],
     similar: ['gentoo-penguin']
-  },
-  {
-    id: 'magellanic-penguin',
-    name: 'Magellanic Penguin',
-    scientific: 'Spheniscus magellanicus',
-    category: 'penguins',
-    image: './images/magellanic-penguin.jpg',
-    tagline: 'Double black chest bands — spotted departing Ushuaia',
-    tags: ['black-white'],
-    status: 'Least Concern',
-    tripFrequency: 'common',
-    size: '61–76 cm (2.0–2.5 ft)',
-    weight: '2.7–6.5 kg (6–14 lb)',
-    habitat: 'Beagle Channel, Tierra del Fuego & southern South America',
-    bestSpotted: 'Sailing out of Ushuaia through the Beagle Channel (Martillo Island)',
-    bestMonths: 'Oct–Mar (breeding in Beagle Channel; chicks Dec–Jan; depart Apr)',
-    idCues: [
-      'Unmistakable TWO bold black bands across the white chest (a horseshoe-shaped lower band)',
-      'Broad white stripe sweeping from behind the eye down the neck',
-      'Small patch of bare pinkish skin around the base of the stout black bill',
-      'Often seen porpoising in the Beagle Channel on Day 1 of your voyage'
-    ],
-    description: 'Your likely first penguin sighting of the trip! Named after explorer Ferdinand Magellan, this temperate-water penguin nests in burrows along the Beagle Channel right near Ushuaia.',
-    facts: [
-      'Their braying mating call sounds uncannily like a donkey, earning them the local nickname "Jackass Penguin".',
-      'Pairs often return to the exact same underground burrow and the same mate for over a decade.',
-      'They can swim up to 5,000 km (3,100 miles) north along the South American coast during the winter.'
-    ],
-    similar: ['chinstrap-penguin', 'adelie-penguin']
   },
 
   /* ===================== SEABIRDS ===================== */
@@ -780,35 +751,6 @@ window.ANTARCTICA_SPECIES = [
     ],
     similar: ['weddell-seal']
   },
-  {
-    id: 'south-american-sea-lion',
-    name: 'South American Sea Lion',
-    scientific: 'Otaria flavescens',
-    category: 'seals',
-    image: './images/south-american-sea-lion.jpg',
-    tagline: 'Golden-brown Beagle Channel giant with lion-like mane (bulls)',
-    tags: ['beaches'],
-    status: 'Least Concern',
-    tripFrequency: 'very-common',
-    size: 'Males 2.5–2.8 m; Females 1.8–2.0 m',
-    weight: 'Males up to 350 kg; Females 150 kg',
-    habitat: 'Beagle Channel rocky islets & Ushuaia coast',
-    bestSpotted: 'Lounging in noisy groups on Isla de los Lobos departing Ushuaia',
-    bestMonths: 'Year-round (common in Beagle Channel all season; pupping Dec–Feb)',
-    idCues: [
-      'Massive, broad lion-like head and thick shaggy golden-brown mane on adult males',
-      'Visible small external ear flaps and ability to walk upright on all four flippers',
-      'Short, blunt upturned snout — much broader and heavier than an Antarctic Fur Seal’s',
-      'Warm golden-tan to dark chestnut-brown coat'
-    ],
-    description: 'Often the very first marine mammal you’ll see as your ship sails out of Ushuaia! Large colonies haul out on rocky islets in the Beagle Channel, barking and roaring as expedition vessels pass.',
-    facts: [
-      'Adult males are twice as heavy as females and sport a dramatic mane that looks unmistakably like an African lion’s.',
-      'They are fast, agile swimmers that can dive over 175 meters (575 ft) to hunt squid, octopus, and fish.',
-      'In Spanish they are called "Lobo Marino" — literally "Sea Wolf".'
-    ],
-    similar: ['antarctic-fur-seal']
-  },
 
   /* ===================== WHALES ===================== */
   {
@@ -973,7 +915,48 @@ window.ANTARCTICA_SPECIES = [
       'Scientists believe its bright white right lower jaw helps startle and herd krill or schooling fish into tighter clouds when it rolls onto its right side to feed.',
       'Their deep, low-frequency calls (20 Hz) are among the loudest biological sounds in the ocean and can travel hundreds of kilometers.'
     ],
-    similar: ['blue-whale', 'antarctic-minke-whale']
+    similar: ['blue-whale', 'sei-whale', 'antarctic-minke-whale']
+  },
+  {
+    id: 'sei-whale',
+    name: 'Sei Whale',
+    scientific: 'Balaenoptera borealis',
+    category: 'whales',
+    image: './images/sei-whale.jpg',
+    tagline: '3rd largest whale — tall hooked fin & steep, arching dive',
+    tags: ['tall-blow'],
+    status: 'Endangered',
+    tripFrequency: 'uncommon',
+    size: '14–18 m (46–59 ft)',
+    weight: '20–30 tonnes (44,000–66,000 lb)',
+    habitat: 'Deep sub-Antarctic & offshore Southern Ocean waters',
+    bestSpotted: 'Drake Passage, Falkland Islands, South Georgia & open pelagic crossings',
+    bestMonths: 'Jan–Mar (peak late summer feeding in sub-Antarctic & offshore waters)',
+    idCues: [
+      'Tall, erect, strongly curved sickle-shaped dorsal fin that rises cleanly at the same time as the blowhole',
+      'Slender, columnar blow rising 3–4 meters (10–13 ft) — shorter than a Fin Whale’s spout',
+      'Dark steel-grey back often speckled with pale oval "galvanized" scars from cookiecutter sharks',
+      'Sinks smoothly beneath the surface without arching its back high or lifting its tail fluke'
+    ],
+    flukeId: {
+      frequency: 'Never / Rarely',
+      frequencyLevel: 'low',
+      edge: 'Smooth, slender & triangular',
+      underside: 'Dark grey with pale mottling',
+      summary: 'Almost never lifts fluke; sinks cleanly below the surface after breathing',
+      tips: [
+        'Almost never raises its tail fluke before diving — instead it sinks horizontally, leaving smooth glassy "footprints"',
+        'Tell it apart from a Fin Whale by its taller, steeper dorsal fin that appears together with the blow',
+        'Unlike Fin Whales, both sides of the Sei Whale’s lower jaw are uniformly dark grey'
+      ]
+    },
+    description: 'The third-largest whale on Earth and one of the fastest cetaceans, the sleek Sei Whale ("say" whale) is a pelagic specialist of the sub-Antarctic and Drake Passage. Unlike gulping Fin Whales, Sei Whales often skim-feed near the surface.',
+    facts: [
+      'Can sprint up to 50 km/h (31 mph) in short bursts, rivaling Fin Whales as the fastest great whale.',
+      'Its name comes from the Norwegian word "seje" for pollock, because Sei Whales arrived off Norway at the same time as schools of pollock.',
+      'Feeds by skimming through dense swarms of copepods and krill with its mouth half-open, rather than exclusively lunge-feeding.'
+    ],
+    similar: ['fin-whale', 'antarctic-minke-whale']
   },
   {
     id: 'blue-whale',

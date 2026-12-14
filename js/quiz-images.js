@@ -24,10 +24,6 @@ window.QUIZ_IMAGES = {
     "./images/quiz/macaroni-penguin-q1.jpg",
     "./images/quiz/macaroni-penguin-q2.jpg"
   ],
-  "magellanic-penguin": [
-    "./images/quiz/magellanic-penguin-q1.jpg",
-    "./images/quiz/magellanic-penguin-q2.jpg"
-  ],
   "wandering-albatross": [
     "./images/quiz/wandering-albatross-q1.jpg",
     "./images/quiz/wandering-albatross-q2.jpg"
@@ -94,10 +90,6 @@ window.QUIZ_IMAGES = {
   "ross-seal": [
     "./images/quiz/ross-seal-q1.jpg",
     "./images/quiz/ross-seal-q2.jpg"
-  ],
-  "south-american-sea-lion": [
-    "./images/quiz/south-american-sea-lion-q1.jpg",
-    "./images/quiz/south-american-sea-lion-q2.jpg"
   ],
   "humpback-whale": [
     "./images/quiz/humpback-whale-q1.jpg",
@@ -253,5 +245,13 @@ window.QUIZ_IMAGES = {
   "ushuaia-orca": [
     "./images/quiz/ushuaia-orca-q1.jpg",
     "./images/quiz/ushuaia-orca-q2.jpg"
+  ],
+  "sei-whale": [
+    "./images/quiz/sei-whale-q1.jpg",
+    "./images/quiz/sei-whale-q2.jpg"
+  ],
+  "southern-lapwing": [
+    "./images/quiz/southern-lapwing-q1.jpg",
+    "./images/quiz/southern-lapwing-q2.jpg"
   ]
 };

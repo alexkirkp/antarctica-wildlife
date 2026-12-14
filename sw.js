@@ -1,7 +1,7 @@
 /* Antarctica Wildlife Field Guide — Android & iOS Offline-First Service Worker */
 
 const CACHE_PREFIX = 'antarctica-wildlife-';
-const CACHE_NAME = 'antarctica-wildlife-v19';
+const CACHE_NAME = 'antarctica-wildlife-v23';
 
 const CORE_ASSETS = [
   './',
@@ -53,6 +53,7 @@ const IMAGE_ASSETS = [
   './images/orca.jpg',
   './images/antarctic-minke-whale.jpg',
   './images/fin-whale.jpg',
+  './images/sei-whale.jpg',
   './images/blue-whale.jpg',
   './images/southern-right-whale.jpg',
   './images/hourglass-dolphin.jpg',
@@ -80,6 +81,7 @@ const IMAGE_ASSETS = [
   './images/thorn-tailed-rayadito.jpg',
   './images/crested-duck.jpg',
   './images/south-american-tern.jpg',
+  './images/southern-lapwing.jpg',
   './images/european-rabbit.jpg'
 ];
 
@@ -151,8 +153,6 @@ const QUIZ_IMAGE_ASSETS = [
   './images/quiz/macaroni-penguin-q2.jpg',
   './images/quiz/magellanic-oystercatcher-q1.jpg',
   './images/quiz/magellanic-oystercatcher-q2.jpg',
-  './images/quiz/magellanic-penguin-q1.jpg',
-  './images/quiz/magellanic-penguin-q2.jpg',
   './images/quiz/magellanic-woodpecker-q1.jpg',
   './images/quiz/magellanic-woodpecker-q2.jpg',
   './images/quiz/north-american-beaver-q1.jpg',
@@ -169,8 +169,6 @@ const QUIZ_IMAGE_ASSETS = [
   './images/quiz/snowy-sheathbill-q2.jpg',
   './images/quiz/south-american-fur-seal-q1.jpg',
   './images/quiz/south-american-fur-seal-q2.jpg',
-  './images/quiz/south-american-sea-lion-q1.jpg',
-  './images/quiz/south-american-sea-lion-q2.jpg',
   './images/quiz/south-american-tern-q1.jpg',
   './images/quiz/south-american-tern-q2.jpg',
   './images/quiz/south-polar-skua-q1.jpg',
@@ -209,7 +207,11 @@ const QUIZ_IMAGE_ASSETS = [
   './images/quiz/wandering-albatross-q1.jpg',
   './images/quiz/wandering-albatross-q2.jpg',
   './images/quiz/weddell-seal-q1.jpg',
-  './images/quiz/weddell-seal-q2.jpg'
+  './images/quiz/weddell-seal-q2.jpg',
+  './images/quiz/sei-whale-q1.jpg',
+  './images/quiz/sei-whale-q2.jpg',
+  './images/quiz/southern-lapwing-q1.jpg',
+  './images/quiz/southern-lapwing-q2.jpg'
 ];
 
 const ALL_ASSETS = [...CORE_ASSETS, ...IMAGE_ASSETS, ...QUIZ_IMAGE_ASSETS];
